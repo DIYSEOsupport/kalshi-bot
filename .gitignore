@@ -1,0 +1,218 @@
+# Environment variables and secrets
+.env
+.env.local
+.env.production
+.env.staging
+*.key
+kalshi_private_key
+secrets.json
+config.json
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+trading_system.db
+e2e_test_trading_system.db
+
+# Logs
+logs/
+*.log
+trading_system_*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Test database files
+test_*.db
+e2e_test_*.db
+*_test.db
+
+# Temporary analysis files
+*_analysis_*.json
+daily_summary_*.json
+weekly_report_*.json
+alert_*.txt
+*_analysis_*.txt
+*_analysis_*.log
+
+# Cursor IDE
+.cursor/
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# Graphify knowledge-graph build artifacts (regenerate with `graphify update .`)
+graphify-out/
+
+# Runtime state, journals, corpus and paper-trading data: never commit
+/data/
+*.jsonl
+# ...but the shipped demo fixtures MUST travel with the repo (cli policy --demo).
+!tests/fixtures/demo_*.jsonl
+
+# API keys and credentials
+api_keys.txt
+credentials.json
+secrets.yaml
+# Never commit SSH keys
+*.pem
+*.key
+.env*
+
+# any private-key variant (kalshi_private_key.txt, _prod, ...)
+kalshi_private_key*
+*private_key*
+
+# external API backfill dumps (parquet) — keep on disk, never in git
+data/external/
+
+# launcher written by install.sh
+/bot
