@@ -364,7 +364,7 @@ class SafeCompounder:
 
         # Step 4: Place orders
         print(f"\nStep 4: Placing maker orders (ask - $0.01)...", flush=True)
-        stats = await self._place_resting_orders(sorted_opps, portfolio, cash)
+        stats = await self._place_resting_orders(sorted_opps, portfolio + cash, cash)
 
         elapsed = time.time() - start
         try:
