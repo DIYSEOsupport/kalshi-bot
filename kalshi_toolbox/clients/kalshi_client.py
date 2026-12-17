@@ -573,7 +573,8 @@ class KalshiClient(TradingLoggerMixin):
         type_: str = "market",
         yes_price: Optional[int] = None,
         no_price: Optional[int] = None,
-        expiration_ts: Optional[int] = None
+        expiration_ts: Optional[int] = None,
+        post_only: bool = False,
     ) -> Dict[str, Any]:
         """
         Place a trading order.
@@ -663,6 +664,8 @@ class KalshiClient(TradingLoggerMixin):
                 yes_price, no_price, expiration_ts, reduce_only=True,
             )
         # ----------------------------------------------------------------------
+        if post_only:
+            payload["post_only"] = True
 
         resp = await self._make_authenticated_request(
             "POST", "/trade-api/v2/portfolio/events/orders", json_data=payload,

@@ -753,6 +753,7 @@ class SafeCompounder:
                     count=contracts,
                     type_="limit",  # resting maker order at ask-1c (was defaulting to market/IOC -> never filled)
                     no_price=price_cents,
+                    post_only=True,  # reject rather than cross and pay the taker fee
                 )
                 order = r.get("order", {})
                 status = order.get("status", "resting")

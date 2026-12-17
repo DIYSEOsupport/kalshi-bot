@@ -968,3 +968,10 @@ def test_v1_cent_last_price_is_normalised_in_the_reported_opportunity():
     m = {"ticker": "KXA", "title": "t", "volume": 50, "last_price": 5, "close_time": _iso(10)}  # v1: 5 cents
     (opp,) = _scan(m)
     assert opp["yes_last"] == pytest.approx(0.05) and opp["volume"] == 50
+
+
+def test_compounder_order_is_post_only():
+    from pathlib import Path
+    src = Path(__file__).resolve().parents[1] / "kalshi_toolbox/strategies/safe_compounder.py"
+    call = src.read_text().split("self.client.place_order(", 1)[1].split('order = r.get', 1)[0]
+    assert "post_only=True" in call
