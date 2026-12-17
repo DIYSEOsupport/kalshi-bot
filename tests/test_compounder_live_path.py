@@ -223,23 +223,25 @@ def test_floor_of_one_contract_does_not_break_the_ten_percent_cap():
     assert n * 89 <= 500 * 0.10
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "OWNER DECISION: bid nets may exceed cash by design (resting buys do not reserve cash). "
-    "Cash $50, one 112-contract order = $99.68 is posted."))
 def test_single_order_is_limited_by_cash_on_hand():
     client = FakeClient(cash=5_000, pv=100_000)
     asyncio.run(_compounder(client)._place_resting_orders([_opp("KXA")], portfolio=100_000, cash=5_000))
     assert sum(o["count"] * o["no_price"] for o in client.placed) <= 5_000
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "OWNER DECISION: bid nets may exceed cash by design (resting buys do not reserve cash). "
-    "Cash $100, five $99.68 bids = $498 posted."))
 def test_resting_bids_in_one_run_do_not_commit_more_than_cash():
     client = FakeClient(cash=10_000, pv=100_000)
     opps = [_opp(f"KX{i}") for i in range(5)]
     asyncio.run(_compounder(client)._place_resting_orders(opps, portfolio=100_000, cash=10_000))
     assert sum(o["count"] * o["no_price"] for o in client.placed) <= 10_000
+
+
+def test_existing_resting_bids_count_against_cash():
+    resting = {"ticker": "KXOLD", "side": "no", "action": "buy",
+               "no_price_dollars": "0.9000", "remaining_count_fp": "50.00"}
+    client = FakeClient(orders=[resting])
+    asyncio.run(_compounder(client)._place_resting_orders([_opp("KXA")], portfolio=100_000, cash=5_000))
+    assert sum(o["count"] * o["no_price"] for o in client.placed) <= 500
 
 
 # ---- dedupe of its own resting orders / positions ---------------------------------
@@ -249,7 +251,7 @@ def _place(client, opps, dry_run=False):
 
 
 def test_resting_order_on_a_ticker_blocks_a_second_buy():
-    client = FakeClient(orders=[{"ticker": "KXA", "order_id": "o1"}])
+    client = FakeClient(orders=[{"ticker": "KXA", "order_id": "o1", "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"}])
     stats = _place(client, [_opp("KXA"), _opp("KXB")])
     assert [o["ticker"] for o in client.placed] == ["KXB"]
     assert stats["skipped_existing"] == 1
@@ -279,12 +281,12 @@ def test_failed_dedupe_lookup_fails_closed(which):
 
 
 def _full_page(prefix, n=200):
-    return [{"ticker": f"{prefix}{i}", "position_fp": "1", "order_id": str(i)} for i in range(n)]
+    return [{"ticker": f"{prefix}{i}", "position_fp": "1", "order_id": str(i), "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"} for i in range(n)]
 
 
 def test_dedupe_sees_every_page_of_orders_and_positions():
     # two full pages then a short final page; the matches sit on pages 2 and 3
-    orders = [_full_page("OA"), _full_page("OB") + [{"ticker": "KXB"}], [{"ticker": "KXA"}]]
+    orders = [_full_page("OA"), _full_page("OB") + [{"ticker": "KXB", "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"}], [{"ticker": "KXA", "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"}]]
     positions = [_full_page("PA"), [{"ticker": "KXC", "position_fp": "3"}]]
     client = FakeClient(orders_pages=orders, positions_pages=positions)
     stats = _place(client, [_opp("KXA"), _opp("KXB"), _opp("KXC"), _opp("KXD")])

@@ -52,7 +52,10 @@ def save_for_widget(db, path=Path("/mnt/shared/GoogleDrive/MyDrive/kalshi-scoreb
     n = dict(db.execute("SELECT COALESCE(result, 'open'), COUNT(*) FROM trades GROUP BY 1"))
     (net,) = db.execute("SELECT COALESCE(SUM(net), 0) FROM trades").fetchone()
     path.write_text(f"trades: {sum(n.values())}\nwon: {n.get('no', 0)}\nlost: {n.get('yes', 0)}\n"
-                    f"waiting: {n.get('open', 0)}\ncents: {round(net)}\nchecked: {int(time.time())}\n")
+                    f"waiting: {n.get('open', 0)}\ncents: {round(net)}\nchecked: {int(time.time())}\n"
+                    + "".join(f"trade: {t} ~ {p:g} ~ {r} ~ {' '.join((title or t).split())}\n" for t, p, r, title in
+                              db.execute("SELECT ticker, price, COALESCE(result, 'open'), title FROM trades"
+                                         " ORDER BY found DESC LIMIT 5")))
 
 
 def summary(db, now):

@@ -67,7 +67,7 @@ class Exchange(FakeClient):
         if n >= kw["count"]:
             self.positions.append({"ticker": kw["ticker"], "position_fp": f"-{kw['count']}.00"})
         else:
-            self.orders.append({"ticker": kw["ticker"], "order_id": kw["client_order_id"]})
+            self.orders.append({"ticker": kw["ticker"], "order_id": kw["client_order_id"], "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"})
         return {"order": {"status": "executed" if n else "resting", "fill_count_fp": f"{n}.00"}}
 
     def __getattr__(self, name):
@@ -615,7 +615,7 @@ def test_legacy_v1_position_key_alone_is_not_read():
 
 
 def test_resting_order_row_with_no_ticker_fails_closed():
-    client = Exchange(orders=[{"order_id": "x"}])
+    client = Exchange(orders=[{"order_id": "x", "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"}])
     stats = _place(client, [_opp("KXA")])
     assert client.placed == [] and stats["errors"] == 1
 
@@ -645,7 +645,7 @@ def _stack(tmp_path, monkeypatch, markets=None, cash=100_000, pv=0, halt_after_p
     async def fake(method, path, params=None, json_data=None, **kw):
         if method == "POST":
             client.posts.append(json_data)
-            client.rest.append({"ticker": json_data["ticker"], "order_id": "x"})
+            client.rest.append({"ticker": json_data["ticker"], "order_id": "x", "side": "no", "no_price_dollars": "0.8900", "remaining_count_fp": "0.00"})
             if halt_after_posts is not None and len(client.posts) >= halt_after_posts:
                 (runtime / "TRADING_HALTED").write_text("operator stop mid-run")
             return {"order": {"order_id": "x", "status": "resting", "fill_count": "0.00"}}

@@ -271,6 +271,14 @@ def _to_int_count(v) -> int:
         return 0
 
 
+def _resting_buy_cents(o: Dict) -> int:
+    """Cash a resting order can still spend. Raises on an unknown shape (fail closed)."""
+    if o.get("action") == "sell":
+        return 0
+    price = float(o[o["side"] + "_price_dollars"])
+    return math.ceil(float(o["remaining_count_fp"]) * price * 100 - 1e-6)
+
+
 class SafeCompounder:
     """
     Edge-based NO-side strategy integrated with repo's KalshiClient.
@@ -691,6 +699,8 @@ class SafeCompounder:
             existing_orders = await _fetch_all_pages(
                 self.client.get_orders, "orders", status="resting")
             ord_tickers = {o["ticker"] for o in existing_orders}
+            # Resting buys don't reserve cash on Kalshi, so subtract them ourselves.
+            budget = cash - sum(_resting_buy_cents(o) for o in existing_orders)
         except Exception as e:
             logger.error("Resting-orders lookup failed (%s); placing no orders this run", e)
             stats["errors"] += 1
@@ -712,10 +722,15 @@ class SafeCompounder:
                 continue
 
             contracts = self._calculate_position_size(opp, portfolio, cash)
+            price_cents = int(round(opp["our_price"] * 100))
+            # shortcut: fees not reserved; add them if the bot ever places taker orders
+            contracts = min(contracts, max(budget, 0) // price_cents)
             if contracts < 1:
                 stats["skipped_size"] += 1
                 continue
 
+            # Counted even if the call below fails: a timed-out order may still be live.
+            budget -= contracts * price_cents
             price = opp["our_price"]
             cost = contracts * price * 100  # Convert dollars to cents for cost calculation
             profit = contracts * opp["profit"] * 100  # Convert dollars to cents for profit calculation
@@ -742,8 +757,6 @@ class SafeCompounder:
                 continue
 
             try:
-                # Convert dollar price to cents for API call
-                price_cents = int(round(price * 100))
                 client_order_id = str(uuid.uuid4())
                 r = await self.client.place_order(
                     ticker=ticker,
