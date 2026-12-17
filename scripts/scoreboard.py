@@ -48,6 +48,13 @@ def settle(db, ticker, market):
         db.execute("UPDATE trades SET result = ?, net = ? WHERE ticker = ?", (result, net, ticker))
 
 
+def save_for_widget(db, path=Path("/mnt/shared/GoogleDrive/MyDrive/kalshi-scoreboard.txt")):
+    n = dict(db.execute("SELECT COALESCE(result, 'open'), COUNT(*) FROM trades GROUP BY 1"))
+    (net,) = db.execute("SELECT COALESCE(SUM(net), 0) FROM trades").fetchone()
+    path.write_text(f"trades: {sum(n.values())}\nwon: {n.get('no', 0)}\nlost: {n.get('yes', 0)}\n"
+                    f"waiting: {n.get('open', 0)}\ncents: {round(net)}\nchecked: {int(time.time())}\n")
+
+
 def summary(db, now):
     n = dict(db.execute("SELECT COALESCE(result, 'open'), COUNT(*) FROM trades GROUP BY 1"))
     (net,) = db.execute("SELECT COALESCE(SUM(net), 0) FROM trades").fetchone()
@@ -104,5 +111,6 @@ async def check(db):
 if __name__ == "__main__":
     db = connect()
     if sys.argv[1:] == ["check"]:
-        asyncio.run(check(db))
+        asyncio.run(check(db))  # raises on failure, so the Drive copy keeps its old time
+        save_for_widget(db)
     print(summary(db, time.time()))
