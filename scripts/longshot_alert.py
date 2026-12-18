@@ -21,6 +21,11 @@ def is_long_shot(f):
     return f["action"] == "buy" and float(f[f["outcome_side"] + "_price_dollars"]) < 0.25
 
 
+def describe(f):
+    side = f["outcome_side"]
+    return f"you bought {side.upper()} on {f['ticker']} at {round(float(f[side + '_price_dollars']) * 100)} cents"
+
+
 def is_instant(f):
     return f["action"] == "buy" and f["is_taker"]
 
@@ -61,14 +66,16 @@ async def check():
     new = [f for f in fills if f["fill_id"] not in st["seen"]]
     # One alert per order, however many pieces it filled in.
     old = set(st["seen"].values())
-    msgs = [
-        msg
-        for broke, msg in [
-            (is_long_shot, "You just bought a long shot. Your rule: nothing under 25 cents."),
-            (is_instant, "You just bought instantly. Your rule: set a price and let the order wait."),
-        ]
-        if {f["order_id"] for f in new if broke(f)} - old
-    ]
+    msgs = []
+    for broke, head, why in [
+        (is_long_shot, "Long shot", "chance to win is under 25%. Your rule: nothing under 25 cents."),
+        (is_instant, "Instant buy", "it filled at once at the market price, which costs more in fees. Your rule: set a price and let the order wait."),
+    ]:
+        first = {}
+        for f in new:
+            if broke(f) and f["order_id"] not in old:
+                first.setdefault(f["order_id"], f)
+        msgs += [f"{head}: {describe(f)}. {why}" for f in first.values()]
     if msgs:
         send("\n".join(msgs))
     # State moves only after the alert went out, so a failed send is retried.
@@ -85,6 +92,7 @@ if __name__ == "__main__":
     assert is_instant({**b, "is_taker": True})
     assert not is_instant({**b, "is_taker": False})
     assert not is_instant({**b, "action": "sell", "is_taker": True})
+    assert describe({**b, "ticker": "KXT-1", "no_price_dollars": "0.0660", "outcome_side": "no"}) == "you bought NO on KXT-1 at 7 cents"
     if sys.argv[1:] == ["test"]:
         send("Test. Your long-shot warning works.")
         print(TOPIC.read_text())
