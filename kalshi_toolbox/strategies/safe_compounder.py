@@ -24,6 +24,7 @@ Available via: python cli.py run --safe-compounder
 import asyncio
 import logging
 import math
+import random
 import time
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -545,18 +546,22 @@ class SafeCompounder:
 
         logger.info("Found %d NO-side candidates (YES last <= $0.20)", len(candidates))
         
-        # Sort by estimated edge potential: lowest YES price + highest volume + soonest expiry
-        # Then cap to top 500 to keep orderbook checks under ~1 minute
+        # Half the checks go to the busiest markets of the last 24 hours (sellers likely, so bargains can
+        # fill), half to a fresh random pick of the rest: a fixed "top 200" kept re-checking the same
+        # dead long-range markets. Keeps orderbook checks under ~1 minute.
         MAX_ORDERBOOK_CHECKS = 200
         if len(candidates) > MAX_ORDERBOOK_CHECKS:
-            candidates.sort(key=lambda c: (
-                -c["_true_no_prob"],  # Highest estimated NO probability first
-                -float(c.get("volume_fp", 0) or c.get("volume", 0) or 0),  # Highest volume
-                c["_hours_to_expiry"],  # Soonest expiry
-            ))
-            logger.info("Capping to top %d candidates (from %d) for orderbook checks",
-                        MAX_ORDERBOOK_CHECKS, len(candidates))
-            candidates = candidates[:MAX_ORDERBOOK_CHECKS]
+            def vol_24h(c):
+                try:
+                    return float(c.get("volume_24h_fp") or c.get("volume_24h") or 0)
+                except (TypeError, ValueError):
+                    return 0.0
+            candidates.sort(key=vol_24h, reverse=True)
+            busiest = candidates[:MAX_ORDERBOOK_CHECKS // 2]
+            rest = candidates[MAX_ORDERBOOK_CHECKS // 2:]
+            logger.info("Checking the %d busiest plus a random %d of %d candidates this pass",
+                        len(busiest), MAX_ORDERBOOK_CHECKS - len(busiest), len(candidates))
+            candidates = busiest + random.sample(rest, MAX_ORDERBOOK_CHECKS - len(busiest))
         
         return candidates
 

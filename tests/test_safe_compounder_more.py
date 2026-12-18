@@ -179,7 +179,7 @@ def test_confidence_falls_back_to_v1_volume_key_and_zero_day_horizon():
 
 
 # =====================================================================================
-# 3. _find_no_candidates: unparseable close_time, the 200 cap
+# 3. _find_no_candidates: unparseable close_time, busiest 100 + random 100
 # =====================================================================================
 def test_unparseable_close_time_is_treated_as_thirty_days_out():
     (c,) = _compounder(FakeClient())._find_no_candidates([{**_market(), "close_time": "soon-ish"}])
@@ -199,21 +199,17 @@ def test_missing_close_time_is_thirty_days_out():
     assert c["_days_to_expiry"] == 30.0
 
 
-def test_candidate_list_is_capped_at_200_keeping_the_highest_no_probability():
-    # 150 short-dated 5c markets (est .99) and 150 long-dated 20c markets (est .80)
-    good = [_market(ticker=f"KXG{i}", last="0.05", hours=10, volume="500") for i in range(150)]
-    weak = [_market(ticker=f"KXW{i}", last="0.20", hours=400, volume="500") for i in range(150)]
-    out = _compounder(FakeClient())._find_no_candidates(weak + good)
-    assert len(out) == 200
-    assert {c["ticker"] for c in out} >= {m["ticker"] for m in good}
-    assert sum(c["ticker"].startswith("KXW") for c in out) == 50
-
-
-def test_cap_tiebreaks_on_volume_then_soonest_expiry():
-    rows = [_market(ticker=f"KXV{i}", last="0.05", hours=10, volume=str(100 + i)) for i in range(201)]
-    out = _compounder(FakeClient())._find_no_candidates(rows)
-    assert len(out) == 200
-    assert "KXV0" not in {c["ticker"] for c in out}          # lowest volume is the one dropped
+def test_candidates_are_the_100_busiest_plus_a_fresh_random_100():
+    busy = [{**_market(ticker=f"KXB{i}"), "volume_24h_fp": str(1000 + i)} for i in range(100)]
+    quiet = [{**_market(ticker=f"KXQ{i}"), "volume_24h_fp": "bad" if i == 0 else str(i)} for i in range(200)]
+    c = _compounder(FakeClient())
+    seen = set()
+    for _ in range(50):
+        out = [x["ticker"] for x in c._find_no_candidates(quiet + busy)]
+        assert len(out) == len(set(out)) == 200                 # no repeats in a pass
+        assert set(out[:100]) == {m["ticker"] for m in busy}   # the busiest always checked
+        seen |= set(out[100:])
+    assert seen == {m["ticker"] for m in quiet}  # every quiet market gets checked over time
 
 
 # =====================================================================================
