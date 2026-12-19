@@ -85,12 +85,3 @@ def scan_weather(br, min_edge):
   for r in sorted(all_r, key=lambda x: x["_edge"], reverse=True):
     if r["Contract"] not in seen: seen.add(r["Contract"]); dedup.append(r)
   return dedup
-def scan_weather(br, min_edge):
-  def fetch_city(item):
-    city, (stks, lat, lon) = item
-    pt = requests.get(f"{NWS_BASE}{lat},{lon}", headers=HEADERS, timeout=5)
-    if pt.status_code != 200: return []
-    fc = requests.get(pt.json()["properties"]["forecastHourly"], headers=HEADERS, timeout=5)
-    if fc.status_code != 200: return []
-    by_day = {p["startTime"][:10]: max(p["temperature"], -99) for p in fc.json()["properties"]["periods"]}
-    out = []
