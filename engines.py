@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-import json, math
+import json, math, time
 from zoneinfo import ZoneInfo
 import requests
 from politics import scan_politics as _spol
@@ -48,8 +48,13 @@ def scan_politics(bankroll=35.0, min_edge=3.0): return _spol(bankroll, min_edge,
 def _poly_sports():
   def pg(off):
     try:
-      r = requests.get(POLY_EV.replace("/events", "/markets"), params={"active": "true", "closed": "false", "sports_market_types": "moneyline", "limit": 300, "offset": off, "order": "volume24hr", "ascending": "false"}, timeout=8)
-      return r.json() if r.status_code == 200 else []
+      r = None
+      for _ in range(3):
+        try:
+          r = requests.get(POLY_EV.replace("/events", "/markets"), params={"active": "true", "closed": "false", "sports_market_types": "moneyline", "limit": 300, "offset": off, "order": "volume24hr", "ascending": "false"}, timeout=8)
+          if r and r.status_code == 200: break
+        except Exception: time.sleep(0.4)
+      return r.json() if r and r.status_code == 200 else []
     except Exception: return []
   with ThreadPoolExecutor(max_workers=2) as ex: data = sum(ex.map(pg, (0, 300)), [])
   out = []
@@ -76,7 +81,7 @@ def scan_sports(key, br, min_edge):
         if h2h: games.append((g.get("commence_time",""), hm, aw, sum(x[0] for x in h2h.values())/len(h2h), sum(x[1] for x in h2h.values())/len(h2h)))
     else: games = _poly_sports()
     return games, kms
-  with ThreadPoolExecutor(max_workers=6) as ex: batches = list(ex.map(fetch_sp, SPORTS.items()))
+  with ThreadPoolExecutor(max_workers=3) as ex: batches = list(ex.map(fetch_sp, SPORTS.items()))
   for games, km_list in batches:
     for ts, hm, aw, fp_h, fp_a in games:
       try: ct = datetime.fromisoformat(ts.replace("Z", "+00:00"))
@@ -126,7 +131,7 @@ def scan_weather(br, min_edge):
           qty, risk = quarter_kelly(fp, eff, br)
           out.append({"Action": act, "City": city, "NWS High": f"NWS {hi}°F", "Contract": km.get("title", ""), "_fair_c": round(fp*100), "_order_c": round(opx*100), "_edge": edge, "_qty": qty, "_risk": risk, "_eff": eff, "_matchup": f"{city} High Temp", "_side": km.get("yes_sub_title") or "Yes", "Bet Size": f"Buy {qty} (${risk:.2f})"})
     return out
-  with ThreadPoolExecutor(max_workers=8) as ex: all_r = sum(ex.map(fetch_city, NWS_CITIES.items()), [])
+  with ThreadPoolExecutor(max_workers=4) as ex: all_r = sum(ex.map(fetch_city, NWS_CITIES.items()), [])
   seen, dedup = set(), []
   for r in sorted(all_r, key=lambda x: x["_edge"], reverse=True):
     if r["Contract"] not in seen: seen.add(r["Contract"]); dedup.append(r)

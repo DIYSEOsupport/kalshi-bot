@@ -1,5 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 import json, re, requests
+import time
+def _pget(u, p):
+  for _ in range(3):
+    try:
+      r = requests.get(u, params=p, timeout=8)
+      if r.status_code == 200: return r.json()
+    except Exception: time.sleep(0.4)
+  return []
 from pro_scanner import KALSHI_URL, quarter_kelly
 STOP = {"will","the","be","in","of","to","a","for","on","by","at","as","is","or","and","next","who","what","which","party","win","become","united","states","before","after"}
 US_FP = {"us","usa","american","america","trump","vance","rubio","desantis","newsom","harris","aoc","democrat","democratic","republican","gop","senate","house","congress","scotus","supreme","fed","federal","tariff","china","russia","ukraine","iran","israel","gaza","iran","hamas","hezbollah","lebanon","syria","yemen","houthi","saudi","netanyahu","palestine","middle","east","tehran","jerusalem","idf","qatar","iraq","nato","greenland","venezuela","taiwan","governor","cabinet","white","pentagon","military","sanction","texas","florida","california","york","ohio","pennsylvania","georgia","michigan","wisconsin","arizona","nevada","carolina","virginia","dnc","rnc","u.s","u.s."}
@@ -10,8 +18,8 @@ def _is_us(t):
   return bool(w & US_FP) and not bool(w & NON_US)
 def scan_politics(bankroll=35.0, min_edge=3.0, eval_fn=None):
   pm_u, pm_list = "https://gamma-api.polymarket." + "com/events", []
-  with ThreadPoolExecutor(max_workers=8) as ex:
-    p_res = list(ex.map(lambda t: requests.get(pm_u, params={"active":"true","closed":"false","tag_slug":t,"limit":250,"order":"volume24hr","ascending":"false"}, timeout=6).json(), ("politics","elections","geopolitics")))
+  with ThreadPoolExecutor(max_workers=3) as ex:
+    p_res = list(ex.map(lambda t: _pget(pm_u, {"active":"true","closed":"false","tag_slug":t,"limit":250,"order":"volume24hr","ascending":"false"}), ("politics","elections","geopolitics")))
     s_res = list(ex.map(lambda c: requests.get(KALSHI_URL.replace("/markets","/series"), params={"category":c}, timeout=6).json().get("series",[]), ("Politics","Elections","World")))
   for pev in sum(p_res, []):
     for m in pev.get("markets", []):
@@ -25,7 +33,7 @@ def scan_politics(bankroll=35.0, min_edge=3.0, eval_fn=None):
   def fetch_m(tkr):
     r = requests.get(KALSHI_URL, params={"status":"open","series_ticker":tkr,"limit":100}, timeout=5)
     return tkr, (r.json().get("markets", []) if r.status_code == 200 else [])
-  with ThreadPoolExecutor(max_workers=12) as ex: m_batches = list(ex.map(fetch_m, matched))
+  with ThreadPoolExecutor(max_workers=4) as ex: m_batches = list(ex.map(fetch_m, matched))
   rows, seen = [], set()
   for tkr, kms in m_batches:
     for km in kms:
