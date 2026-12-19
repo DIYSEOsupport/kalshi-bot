@@ -88,8 +88,14 @@
       font-size: 0.8rem;
       white-space: nowrap;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .preset-btn:active { border-color: var(--accent); color: var(--accent); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 700;
+    }
 
     .card {
       background: var(--card);
@@ -276,7 +282,17 @@
       line-height: 1.45;
     }
 
-    .save-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .save-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .save-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .save-row { display: flex; gap: 8px; margin-bottom: 0; }
     .save-row input[type="text"] { flex: 1; }
     .btn-primary {
       background: var(--accent);
@@ -324,12 +340,13 @@
       <button class="nav-btn" id="navLearn" onclick="switchView('learn')">📘 Guide & Log</button>
     </nav>
 
+    <!-- VIEW 1: KALSHI EVENT CONTRACTS -->
     <section class="view-section active" id="viewKalshi">
-      <div class="presets">
-        <button class="preset-btn" onclick="applyKalshiPreset('YES', 6, 15, 35)">🏈 Sports Underdog (15¢)</button>
-        <button class="preset-btn" onclick="applyKalshiPreset('YES', 15, 30, 55)">🌡️ Weather High Temp (30¢)</button>
-        <button class="preset-btn" onclick="applyKalshiPreset('NO', 25, 65, 85)">🏦 Fed Rate Hold NO (65¢)</button>
-        <button class="preset-btn" onclick="applyKalshiPreset('YES', 20, 50, 75)">📊 Daily S&P Bracket (50¢)</button>
+      <div class="presets" id="kalshiPresets">
+        <button class="preset-btn active" onclick="applyKalshiPreset(this, 'YES', 6, 15, 35, 'Sports Underdog YES')">🏈 Sports Underdog (15¢)</button>
+        <button class="preset-btn" onclick="applyKalshiPreset(this, 'YES', 15, 30, 55, 'Weather High Temp YES')">🌡️ Weather High Temp (30¢)</button>
+        <button class="preset-btn" onclick="applyKalshiPreset(this, 'NO', 25, 65, 85, 'Fed Rate Hold NO')">🏦 Fed Rate Hold NO (65¢)</button>
+        <button class="preset-btn" onclick="applyKalshiPreset(this, 'YES', 20, 50, 75, 'Daily S&P Bracket YES')">📊 Daily S&P Bracket (50¢)</button>
       </div>
 
       <div class="card">
@@ -453,18 +470,22 @@
           <div class="step-box" id="step3Text"></div>
         </div>
 
-        <div class="save-row" style="margin-top:14px; margin-bottom:0;">
-          <input type="text" id="kalshiLabel" placeholder="Label (e.g. NYC High > 45° YES)" />
-          <button class="btn-primary" onclick="saveKalshiTrade()">Log Plan</button>
+        <div class="save-box">
+          <div class="save-hint">Optional: Give this play a nickname to save your breakeven price in the Log tab.</div>
+          <div class="save-row">
+            <input type="text" id="kalshiLabel" placeholder="e.g. PHI Eagles YES" />
+            <button class="btn-primary" onclick="saveKalshiTrade()">Log Plan</button>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- VIEW 2: STOCKS, ETFs & CRYPTO TRADE PLANNER -->
     <section class="view-section" id="viewStocks">
-      <div class="presets">
-        <button class="preset-btn" onclick="applyStockPreset(500, 2, 50, 46, 58)">📊 Swing Trade ($50)</button>
-        <button class="preset-btn" onclick="applyStockPreset(1000, 1, 180, 172, 200)">💻 Tech Stock ($180)</button>
-        <button class="preset-btn" onclick="applyStockPreset(300, 3, 15, 13.5, 19.5)">🪙 Crypto Move ($15)</button>
+      <div class="presets" id="stockPresets">
+        <button class="preset-btn active" onclick="applyStockPreset(this, 500, 2, 50, 46, 58, 'Swing Trade ($50)')">📊 Swing Trade ($50)</button>
+        <button class="preset-btn" onclick="applyStockPreset(this, 1000, 1, 180, 172, 200, 'Tech Stock ($180)')">💻 Tech Stock ($180)</button>
+        <button class="preset-btn" onclick="applyStockPreset(this, 300, 3, 15, 13.5, 19.5, 'Crypto Move ($15)')">🪙 Crypto Move ($15)</button>
       </div>
 
       <div class="card">
@@ -536,13 +557,17 @@
 
         <div class="info-banner" id="stockAdviceBox"></div>
 
-        <div class="save-row" style="margin-top:14px; margin-bottom:0;">
-          <input type="text" id="stockLabel" placeholder="Ticker (e.g. AAPL Swing)" />
-          <button class="btn-primary" onclick="saveStockTrade()">Log Plan</button>
+        <div class="save-box">
+          <div class="save-hint">Optional: Enter a ticker or note to save your stop-loss & target in the Log tab.</div>
+          <div class="save-row">
+            <input type="text" id="stockLabel" placeholder="e.g. AAPL Swing" />
+            <button class="btn-primary" onclick="saveStockTrade()">Log Plan</button>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- VIEW 3: BEGINNER LEARNING HUB & SAVED LOG -->
     <section class="view-section" id="viewLearn">
       <div class="card">
         <div class="card-title" style="margin-bottom:10px;">Your Saved Trade Plans</div>
@@ -660,17 +685,22 @@
       sellAllStatus: document.getElementById("sellAllStatus"),
       step1Text: document.getElementById("step1Text"),
       step2Text: document.getElementById("step2Text"),
-      step3Text: document.getElementById("step3Text")
+      step3Text: document.getElementById("step3Text"),
+      kalshiLabel: document.getElementById("kalshiLabel")
     };
 
-    function sync(r, n, fn) {
-      r.addEventListener("input", () => { n.value = r.value; fn(); });
-      n.addEventListener("input", () => { r.value = n.value; fn(); });
+    function clearPresetHighlight(containerId) {
+      document.querySelectorAll(`#${containerId} .preset-btn`).forEach(b => b.classList.remove("active"));
     }
-    sync(kEls.budgetRange, kEls.budgetNum, updateKalshi);
-    sync(kEls.sharesRange, kEls.sharesNum, updateKalshi);
-    sync(kEls.entryRange, kEls.entryNum, updateKalshi);
-    sync(kEls.liveRange, kEls.liveNum, updateKalshi);
+
+    function sync(r, n, fn, presetId) {
+      r.addEventListener("input", () => { n.value = r.value; clearPresetHighlight(presetId); fn(); });
+      n.addEventListener("input", () => { r.value = n.value; clearPresetHighlight(presetId); fn(); });
+    }
+    sync(kEls.budgetRange, kEls.budgetNum, updateKalshi, "kalshiPresets");
+    sync(kEls.sharesRange, kEls.sharesNum, updateKalshi, "kalshiPresets");
+    sync(kEls.entryRange, kEls.entryNum, updateKalshi, "kalshiPresets");
+    sync(kEls.liveRange, kEls.liveNum, updateKalshi, "kalshiPresets");
 
     function setSide(s) {
       kSide = s;
@@ -697,12 +727,15 @@
       updateKalshi();
     }
 
-    function applyKalshiPreset(side, budget, entry, live) {
+    function applyKalshiPreset(btn, side, budget, entry, live, labelText) {
+      clearPresetHighlight("kalshiPresets");
+      btn.classList.add("active");
       setSide(side);
       setKMode("budget");
       kEls.budgetRange.value = kEls.budgetNum.value = budget;
       kEls.entryRange.value = kEls.entryNum.value = entry;
       kEls.liveRange.value = kEls.liveNum.value = live;
+      kEls.kalshiLabel.value = labelText;
       updateKalshi();
     }
 
@@ -833,21 +866,28 @@
       stMaxGain: document.getElementById("stMaxGain"),
       stGainPct: document.getElementById("stGainPct"),
       stWinNeeded: document.getElementById("stWinNeeded"),
-      stockAdviceBox: document.getElementById("stockAdviceBox")
+      stockAdviceBox: document.getElementById("stockAdviceBox"),
+      stockLabel: document.getElementById("stockLabel")
     };
 
-    sync(sEls.acctRange, sEls.acctNum, updateStocks);
-    sync(sEls.riskPctRange, sEls.riskPctNum, updateStocks);
-    [sEls.stEntry, sEls.stStop, sEls.stTarget].forEach(el => el.addEventListener("input", updateStocks));
+    sync(sEls.acctRange, sEls.acctNum, updateStocks, "stockPresets");
+    sync(sEls.riskPctRange, sEls.riskPctNum, updateStocks, "stockPresets");
+    [sEls.stEntry, sEls.stStop, sEls.stTarget].forEach(el => el.addEventListener("input", () => {
+      clearPresetHighlight("stockPresets");
+      updateStocks();
+    }));
 
     let sState = {};
 
-    function applyStockPreset(acct, riskPct, entry, stop, target) {
+    function applyStockPreset(btn, acct, riskPct, entry, stop, target, labelText) {
+      clearPresetHighlight("stockPresets");
+      btn.classList.add("active");
       sEls.acctRange.value = sEls.acctNum.value = acct;
       sEls.riskPctRange.value = sEls.riskPctNum.value = riskPct;
       sEls.stEntry.value = entry;
       sEls.stStop.value = stop;
       sEls.stTarget.value = target;
+      sEls.stockLabel.value = labelText;
       updateStocks();
     }
 
@@ -921,22 +961,20 @@
     }
 
     function saveKalshiTrade() {
-      const inp = document.getElementById("kalshiLabel");
-      const label = inp.value.trim() || "Kalshi Contract";
+      const label = kEls.kalshiLabel.value.trim() || `${kSide} Contract`;
       const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
       items.unshift({ label, ...kState });
       localStorage.setItem("multi_trade_log", JSON.stringify(items.slice(0, 15)));
-      inp.value = "";
+      kEls.kalshiLabel.value = "";
       switchView("learn");
     }
 
     function saveStockTrade() {
-      const inp = document.getElementById("stockLabel");
-      const label = inp.value.trim() || "Stock/Crypto Trade";
+      const label = sEls.stockLabel.value.trim() || "Stock/Crypto Trade";
       const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
       items.unshift({ label, ...sState });
       localStorage.setItem("multi_trade_log", JSON.stringify(items.slice(0, 15)));
-      inp.value = "";
+      sEls.stockLabel.value = "";
       switchView("learn");
     }
 
