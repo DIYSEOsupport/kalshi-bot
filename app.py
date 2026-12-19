@@ -90,7 +90,8 @@ f1, f2, f3 = st.columns([2.2, 1.3, 1.2])
 q_txt = f1.text_input("Filter Deals", placeholder="Search team, city, candidate, or ticker...")
 act_f = f2.selectbox("Show Orders", ["Actionable Only", "Buy Now", "Limit Order", "All (incl. Watch)"])
 sort_by = f3.selectbox("Sort By", ["Highest Edge", "Lowest Price", "Largest Bet"])
-sp_r = apply_filters(st.session_state.get("sp_rows"), q_txt, act_f, sort_by)
+sp_raw = st.session_state.get("sp_rows") or []
+sp_r = apply_filters(sp_raw, q_txt, act_f, sort_by) or (apply_filters(sp_raw, q_txt, "All (incl. Watch)", sort_by)[:10] if act_f == "Actionable Only" else [])
 wx_r = apply_filters(st.session_state.get("wx_rows"), q_txt, act_f, sort_by)
 po_r = apply_filters(st.session_state.get("pol_rows"), q_txt, act_f, sort_by)
 comb = sp_r + wx_r + po_r

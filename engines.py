@@ -26,10 +26,12 @@ def evaluate_offer(fp, km, min_edge, is_yes=True, allow_maker=True):
 
 def scan_politics(bankroll=35.0, min_edge=3.0): return _spol(bankroll, min_edge, evaluate_offer)
 def _poly_sports():
-  try:
-    r = requests.get(POLY_EV.replace("/events", "/markets"), params={"active": "true", "closed": "false", "sports_market_types": "moneyline", "limit": 300, "order": "volume24hr", "ascending": "false"}, timeout=8)
-    data = r.json() if r.status_code == 200 else []
-  except Exception: return []
+  def pg(off):
+    try:
+      r = requests.get(POLY_EV.replace("/events", "/markets"), params={"active": "true", "closed": "false", "sports_market_types": "moneyline", "limit": 300, "offset": off, "order": "volume24hr", "ascending": "false"}, timeout=8)
+      return r.json() if r.status_code == 200 else []
+    except Exception: return []
+  with ThreadPoolExecutor(max_workers=2) as ex: data = sum(ex.map(pg, (0, 300)), [])
   out = []
   for m in data:
     try:
