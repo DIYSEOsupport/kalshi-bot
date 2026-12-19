@@ -1,0 +1,96 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+import requests
+from politics import scan_politics as _spol
+from pro_scanner import KALSHI_URL, ODDS_BASE, SHARP_BOOKS, SPORTS, TEAM_CODES, devig, quarter_kelly
+EST = ZoneInfo("America/New_York")
+NWS_BASE = "https://api.weather." + "gov/points/"
+HEADERS = {"User-Agent": "KalshiDealFinder/2.0"}
+NWS_CITIES = {"Tampa / Sarasota": (["KXHIGHTPA", "KXHIGHTMP"], 27.9506, -82.4572), "Orlando": (["KXHIGHORL", "KXHIGHTORL"], 28.5383, -81.3792), "Fort Myers": (["KXHIGHFMY", "KXHIGHRSW"], 26.6406, -81.8723), "Miami": (["KXHIGHMIA"], 25.7617, -80.1918), "NYC": (["KXHIGHNY"], 40.7831, -73.9712), "Chicago": (["KXHIGHCHI"], 41.8781, -87.6298), "LA": (["KXHIGHLAX"], 34.0522, -118.2437)}
+def evaluate_offer(fp, km, min_edge, is_yes=True, allow_maker=True):
+  ask_s = km.get("yes_ask_dollars") if is_yes else km.get("no_ask_dollars")
+  bid_s = km.get("yes_bid_dollars") if is_yes else km.get("no_bid_dollars")
+  if not ask_s or not bid_s: return None
+  ask, bid = float(ask_s), float(bid_s)
+  if ask <= 0.02 or ask >= 0.98 or round((ask - bid) * 100, 1) > 6.0: return None
+  taker_eff = ask + 0.07 * ask * (1.0 - ask)
+  taker_edge = round((fp - taker_eff) * 100, 2)
+  maker_px = round(min(bid + 0.01, ask - 0.01), 2)
+  maker_edge = round((fp - maker_px) * 100, 2) if (allow_maker and maker_px > bid) else -99.0
+  if taker_edge >= min_edge: return ("Buy Now", ask, taker_eff, taker_edge)
+  if maker_edge >= min_edge: return ("Limit Order", maker_px, maker_px, maker_edge)
+  return ("Watch", ask, taker_eff, max(taker_edge, maker_edge))
+
+def scan_politics(bankroll=35.0, min_edge=3.0): return _spol(bankroll, min_edge, evaluate_offer)
+def scan_sports(key, br, min_edge):
+  now_utc, cutoff_utc, rows, seen = datetime.now(timezone.utc), datetime.now(timezone.utc) + timedelta(hours=72), [], set()
+  def fetch_sp(item):
+    _, (sp_slug, win_s, _) = item
+    r = requests.get(f"{ODDS_BASE}/{sp_slug}/odds", params={"apiKey": key, "regions": "us,eu", "markets": "h2h", "oddsFormat": "american"}, timeout=6)
+    kr = requests.get(KALSHI_URL, params={"status": "open", "series_ticker": win_s, "limit": 100}, timeout=6)
+    return (r.json() if r.status_code == 200 else []), (kr.json().get("markets", []) if kr.status_code == 200 else [])
+  with ThreadPoolExecutor(max_workers=6) as ex: batches = list(ex.map(fetch_sp, SPORTS.items()))
+  for games, km_list in batches:
+    for g in games:
+      try: ct = datetime.fromisoformat(g["commence_time"].replace("Z", "+00:00"))
+      except Exception: continue
+      if not (now_utc <= ct <= cutoff_utc): continue
+      hm, aw = g["home_team"], g["away_team"]
+      hc, ac = TEAM_CODES.get(hm, ""), TEAM_CODES.get(aw, "")
+      if not (hc and ac): continue
+      pool = [b for b in g.get("bookmakers", []) if b["key"] in SHARP_BOOKS] or g.get("bookmakers", [])
+      h2h = {bk["key"]: devig({o["name"]:o["price"] for o in mk["outcomes"]}[hm], {o["name"]:o["price"] for o in mk["outcomes"]}[aw]) for bk in pool for mk in bk.get("markets", []) if mk["key"] == "h2h" and hm in {o["name"] for o in mk["outcomes"]}}
+      if not h2h: continue
+      fp_h, fp_a = sum(x[0] for x in h2h.values())/len(h2h), sum(x[1] for x in h2h.values())/len(h2h)
+      t_str = ct.astimezone(EST).strftime("%a %I:%M %p")
+      for km in km_list:
+        tkr = km.get("ticker", "")
+        if not (hc in tkr and ac in tkr): continue
+        for tm, tc, fp in ((hm, hc, fp_h), (aw, ac, fp_a)):
+          pk = f"{tm} ({aw} @ {hm})"
+          if tkr.endswith(f"-{tc}") and pk not in seen:
+            res = evaluate_offer(fp, km, min_edge, True)
+            if res:
+              act, opx, eff, edge = res
+              qty, risk = quarter_kelly(fp, eff, br)
+              seen.add(pk)
+              rows.append({"Action": act, "Time (EST)": t_str, "Pick": pk, "_fair_c": round(fp*100), "_order_c": round(opx*100), "_edge": edge, "_qty": qty, "_risk": risk, "_eff": eff, "_matchup": f"{aw} at {hm}", "_side": tm, "Bet Size": f"Buy {qty} (${risk:.2f})"})
+  return sorted(rows, key=lambda x: x["_edge"], reverse=True)
+def scan_weather(br, min_edge):
+  def fetch_city(item):
+    city, (stks, lat, lon) = item
+    pt = requests.get(f"{NWS_BASE}{lat},{lon}", headers=HEADERS, timeout=5)
+    if pt.status_code != 200: return []
+    fc = requests.get(pt.json()["properties"]["forecastHourly"], headers=HEADERS, timeout=5)
+    if fc.status_code != 200: return []
+    by_day = {p["startTime"][:10]: max(p["temperature"], -99) for p in fc.json()["properties"]["periods"]}
+    out = []
+    for stkr in stks:
+      kr = requests.get(KALSHI_URL, params={"status": "open", "series_ticker": stkr, "limit": 50}, timeout=5)
+      for km in (kr.json().get("markets", []) if kr.status_code == 200 else []):
+        exp = (km.get("close_time") or "")[:10]
+        if exp not in by_day: continue
+        hi, stype, fl, cp = by_day[exp], km.get("strike_type"), km.get("floor_strike"), km.get("cap_strike")
+        fp = (0.85 if hi >= fl + 2 else (0.65 if hi > fl else 0.15)) if (stype == "greater" and fl is not None) else ((0.85 if hi <= cp - 2 else (0.65 if hi < cp else 0.15)) if (stype == "less" and cp is not None) else ((0.72 if fl <= hi <= cp else 0.12) if (stype == "between" and fl is not None and cp is not None) else None))
+        if fp is None: continue
+        res = evaluate_offer(fp, km, min_edge, True)
+        if res:
+          act, opx, eff, edge = res
+          qty, risk = quarter_kelly(fp, eff, br)
+          out.append({"Action": act, "City": city, "NWS High": f"NWS {hi}°F", "Contract": km.get("title", ""), "_fair_c": round(fp*100), "_order_c": round(opx*100), "_edge": edge, "_qty": qty, "_risk": risk, "_eff": eff, "_matchup": f"{city} High Temp", "_side": km.get("yes_sub_title") or "Yes", "Bet Size": f"Buy {qty} (${risk:.2f})"})
+    return out
+  with ThreadPoolExecutor(max_workers=8) as ex: all_r = sum(ex.map(fetch_city, NWS_CITIES.items()), [])
+  seen, dedup = set(), []
+  for r in sorted(all_r, key=lambda x: x["_edge"], reverse=True):
+    if r["Contract"] not in seen: seen.add(r["Contract"]); dedup.append(r)
+  return dedup
+def scan_weather(br, min_edge):
+  def fetch_city(item):
+    city, (stks, lat, lon) = item
+    pt = requests.get(f"{NWS_BASE}{lat},{lon}", headers=HEADERS, timeout=5)
+    if pt.status_code != 200: return []
+    fc = requests.get(pt.json()["properties"]["forecastHourly"], headers=HEADERS, timeout=5)
+    if fc.status_code != 200: return []
+    by_day = {p["startTime"][:10]: max(p["temperature"], -99) for p in fc.json()["properties"]["periods"]}
+    out = []
