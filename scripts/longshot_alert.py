@@ -27,7 +27,8 @@ RULES = [(is_long_shot, "Long shot"), (lambda f: is_instant(f), "Instant buy")]
 
 
 def win_lose(n, cents, fee=0.0):
-    return f"Win +${n * (100 - cents) / 100 - fee:.2f} \u00b7 Lose -${n * cents / 100 + fee:.2f}"
+    # The iPhone app has no colored text, so color comes from the dots.
+    return f"\U0001F7E2 Win +${n * (100 - cents) / 100 - fee:.2f} \u00b7 \U0001F534 Lose -${n * cents / 100 + fee:.2f}"
 
 
 def message(fills, market):
@@ -40,29 +41,38 @@ def message(fills, market):
     cents = round(cost / n * 100) if n else 0
     broken = [name for broke, name in RULES if any(broke(x) for x in fills)]
     pick = market.get(side + "_sub_title") or ""
-    lines = [
-        side.upper() + (f": {pick}" if 0 < len(pick) <= 25 else "") + f" \u00b7 {cents}\u00a2 \u00b7 {cents}% chance",
-        "This bet: " + win_lose(n, cents, fee),
+    what = market.get("title") or f["ticker"]
+    # Target-price picks are already named in the matchup line.
+    if 0 < len(pick) <= 25 and pick not in what and not pick.startswith("Target"):
+        what += f" ({pick})"
+    matchup = market.get("event_title")  # who is playing whom; missing if that lookup failed
+    lines = ([matchup] if matchup else []) + [
+        f"Your bet: {side.upper()}, {what}",
+        f"{n:g} share{'' if n == 1 else 's'} at {cents}\u00a2 \u00b7 paid ${cost + fee:.2f}",
+        win_lose(n, cents, fee),
     ]
-    if market.get("close_time"):
-        ends = datetime.fromisoformat(market["close_time"].replace("Z", "+00:00")).astimezone()
-        lines.append("Ends " + ends.strftime("%b %-d, %-I:%M %p"))
-    lines.append("")
-    # Examples never go under 25 cents: that would show the long-shot rule broken again.
-    if "Long shot" in broken:
-        lines += ["BETTER: Skip under 25\u00a2" + (" and use Limit" if "Instant buy" in broken else ""),
-                  f"At 25\u00a2: {win_lose(n, 25)} (1 in 4 wins)"]
-    else:  # instant buy: a real example, so the steps can use its price
-        lo = max(cents - 2, 25)
-        # shortcut: Kalshi app button names as described, not checked on a phone; fix if they differ.
-        lines += [f"BETTER: Limit at {lo}\u00a2" + (" (lowest your rules allow)" if lo > cents - 2 else ""), win_lose(n, lo),
-                  "1 \u203a Tap this alert to open the market",
-                  f"2 \u203a Buy {side.upper()}, switch Market to Limit",
-                  f"3 \u203a Type {lo}\u00a2, Submit",
-                  "4 \u203a Wait for someone to sell at that price"]
-    title = " + ".join(broken) + ": " + (market.get("title") or f["ticker"])
+    when = [f"{cents}% chance"]
+    # close_time can be days after the game (a postponement window), so take the earlier one.
+    times = [market[k] for k in ("expected_expiration_time", "close_time") if market.get(k)]
+    if times:
+        ends = min(datetime.fromisoformat(t.replace("Z", "+00:00")) for t in times).astimezone()
+        when.append("Ends about " + ends.strftime("%a %b %-d, %-I:%M %p"))
+    lines.append(" \u00b7 ".join(when))
+    title = " \u00b7 ".join(broken)
     link = "https://kalshi.com/events/" + market["event_ticker"] if market.get("event_ticker") else None
     return title, "\n".join(lines), link
+
+
+async def lookup(client, ticker):
+    """Market plus its matchup name. A failed lookup still lets the alert go out."""
+    market = {}
+    try:
+        market = (await client.get_market(ticker))["market"]
+        event = await client._make_authenticated_request("GET", "/trade-api/v2/events/" + market["event_ticker"])
+        market["event_title"] = event["event"]["title"]
+    except Exception:
+        pass
+    return market
 
 
 def is_instant(f):
@@ -109,10 +119,7 @@ async def check():
                 orders.setdefault(f["order_id"], []).append(f)
         msgs = []
         for fs in orders.values():
-            try:
-                market = (await client.get_market(fs[0]["ticker"]))["market"]
-            except Exception:  # still warn, just without the market name and end time
-                market = {}
+            market = await lookup(client, fs[0]["ticker"])
             msgs.append(message(fs, market))
     finally:
         await client.close()
@@ -133,16 +140,16 @@ if __name__ == "__main__":
     assert not is_instant({**b, "is_taker": False})
     assert not is_instant({**b, "action": "sell", "is_taker": True})
     sample = [{**b, "ticker": "KXT-1", "count_fp": "3", "fee_cost": "0.02", "is_taker": True}]
-    title, body, link = message(sample, {"title": "Will it rain?", "yes_sub_title": "Rain", "event_ticker": "KXT"})
-    assert title == "Long shot + Instant buy: Will it rain?" and link == "https://kalshi.com/events/KXT"
-    assert body == ("YES: Rain \u00b7 8\u00a2 \u00b7 8% chance\n"
-                    "This bet: Win +$2.74 \u00b7 Lose -$0.26\n\n"
-                    "BETTER: Skip under 25\u00a2 and use Limit\n"
-                    "At 25\u00a2: Win +$2.25 \u00b7 Lose -$0.75 (1 in 4 wins)"), body  # no example price, no steps
-    one = message([{**sample[0], "yes_price_dollars": "0.26"}], {})
-    assert one[0] == "Instant buy: KXT-1" and one[2] is None  # market lookup failed
-    assert "BETTER: Limit at 25\u00a2 (lowest your rules allow)\nWin +$2.25 \u00b7 Lose -$0.75\n1 \u203a" in one[1] and "Type 25\u00a2" in one[1]
-    assert "BETTER: Limit at 29\u00a2\n" in message([{**sample[0], "yes_price_dollars": "0.31"}], {})[1]
+    title, body, link = message(sample, {"title": "Will it rain?", "yes_sub_title": "Rain", "event_ticker": "KXT", "event_title": "Miami weather"})
+    assert title == "Long shot \u00b7 Instant buy" and link == "https://kalshi.com/events/KXT"
+    assert body == ("Miami weather\nYour bet: YES, Will it rain? (Rain)\n"
+                    "3 shares at 8\u00a2 \u00b7 paid $0.26\n"
+                    "\U0001F7E2 Win +$2.74 \u00b7 \U0001F534 Lose -$0.26\n8% chance"), body
+    one = message([{**sample[0], "count_fp": "1", "yes_price_dollars": "0.26"}], {})
+    assert one[0] == "Instant buy" and one[2] is None  # market lookup failed
+    assert one[1] == "Your bet: YES, KXT-1\n1 share at 26\u00a2 \u00b7 paid $0.28\n\U0001F7E2 Win +$0.72 \u00b7 \U0001F534 Lose -$0.28\n26% chance", one[1]
+    late = {"close_time": "2026-12-21T22:00:00Z", "expected_expiration_time": "2026-12-20T01:00:00Z"}
+    assert "Ends about " + datetime.fromisoformat("2026-12-20T01:00:00+00:00").astimezone().strftime("%a %b %-d") in message(sample, late)[1]
     if sys.argv[1:] == ["test"]:
         for t, b2, l2 in [(title, body, link), one]:
             send("TEST: " + t, "Not a real trade.\n\n" + b2, l2)
