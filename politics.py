@@ -30,9 +30,12 @@ def scan_politics(bankroll=35.0, min_edge=3.0, eval_fn=None):
   for tkr, kms in m_batches:
     for km in kms:
       opt, ev_t = km.get("yes_sub_title") or "Yes", km.get("title", "")
-      ktk = _tok(f"{ev_t} {opt if opt != 'Yes' else ''}")
-      best = max(((len(ktk & ptk)/min(len(ktk),len(ptk)) if len(ktk & ptk) >= 2 else 0, ppx) for ptk, ppx in pm_list), default=(0, 0))
-      if best[0] < 0.50: continue
+      full_q = f"{ev_t} {opt if opt != 'Yes' else ''}"
+      ktk = _tok(full_q)
+      req = _tok(opt) if opt not in ("Yes", "No", "Before Jan 1, 2027", "Before Jan 1, 2028") else set()
+      nums = set(re.findall(r"\b\d+%?", full_q)) - {"2026", "2027", "2028", "1"}
+      best = max(((len(ktk & ptk)/min(len(ktk),len(ptk)) if len(ktk & ptk) >= 3 and req <= ptk and nums <= ptk else 0, ppx) for ptk, ppx in pm_list), default=(0, 0))
+      if best[0] < 0.65: continue
       for is_yes, fp in ((True, best[1]), (False, 1.0 - best[1])):
         res = eval_fn(fp, km, min_edge, is_yes=is_yes)
         if not res: continue

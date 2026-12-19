@@ -102,20 +102,23 @@ open_cnt = sum(1 for r in t_rows if r.get("Result") == "Pending")
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Actionable Deals", act_cnt); k2.metric("Best Discount", top_e); k3.metric("Diana's Budget", f"${bankroll:.2f}"); k4.metric("Pending Picks", open_cnt)
 st.divider()
-if chk_sp: st.subheader("Sports"); render_deals_tab(sp_r, "Time (EST)", "Pick", "Sports", "sp")
-if chk_wx: st.subheader("Weather"); render_deals_tab(wx_r, "NWS High", "Contract", "Weather", "wx")
-if chk_po: st.subheader("Politics"); render_deals_tab(po_r, "Poly Odds", "Event", "Politics", "po")
+if chk_sp:
+  with st.expander(f"🏀 Sports ({len(sp_r)})", expanded=True): render_deals_tab(sp_r, "Time (EST)", "Pick", "Sports", "sp")
+if chk_wx:
+  with st.expander(f"☀️ Weather ({len(wx_r)})", expanded=True): render_deals_tab(wx_r, "NWS High", "Contract", "Weather", "wx")
+if chk_po:
+  with st.expander(f"🏛️ Politics ({len(po_r)})", expanded=True): render_deals_tab(po_r, "Poly Odds", "Event", "Politics", "po")
 if chk_lg:
-  st.subheader("Diana's Trade Log")
-  if t_rows:
-    ed = st.data_editor(t_rows, column_config={"Result": st.column_config.SelectboxColumn(options=["Pending", "Won", "Lost"])}, width="stretch", hide_index=True)
-    if st.button("Update Results"):
-      with open("my_trades.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=ed[0].keys()); w.writeheader(); w.writerows(ed)
-      st.success("Results updated.")
-    won = [r for r in ed if r.get("Result") == "Won"]
-    lost = [r for r in ed if r.get("Result") == "Lost"]
-    net_pl = round(sum(float(r["Shares"]) * (1.0 - float(r["Paid ¢"]) / 100.0) for r in won) - sum(float(r["Cost ($)"]) for r in lost), 2)
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Saved Picks", len(ed)); m2.metric("Record", f"{len(won)}W - {len(lost)}L"); m3.metric("Net Profit / Loss", f"${net_pl:+.2f}")
-  else: st.info("No picks saved yet. Click 💾 next to any row to log one.")
+  with st.expander(f"📒 Diana's Trade Log ({len(t_rows)})", expanded=True):
+    if t_rows:
+      ed = st.data_editor(t_rows, column_config={"Result": st.column_config.SelectboxColumn(options=["Pending", "Won", "Lost"])}, width="stretch", hide_index=True)
+      if st.button("Update Results"):
+        with open("my_trades.csv", "w", newline="") as f:
+          w = csv.DictWriter(f, fieldnames=ed[0].keys()); w.writeheader(); w.writerows(ed)
+        st.success("Results updated.")
+      won = [r for r in ed if r.get("Result") == "Won"]
+      lost = [r for r in ed if r.get("Result") == "Lost"]
+      net_pl = round(sum(float(r["Shares"]) * (1.0 - float(r["Paid ¢"]) / 100.0) for r in won) - sum(float(r["Cost ($)"]) for r in lost), 2)
+      m1, m2, m3 = st.columns(3)
+      m1.metric("Saved Picks", len(ed)); m2.metric("Record", f"{len(won)}W - {len(lost)}L"); m3.metric("Net Profit / Loss", f"${net_pl:+.2f}")
+    else: st.info("No picks saved yet. Click 💾 next to any row to log one.")

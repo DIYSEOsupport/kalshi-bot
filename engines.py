@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-import json
+import json, math
 from zoneinfo import ZoneInfo
 import requests
 from politics import scan_politics as _spol
@@ -117,7 +117,8 @@ def scan_weather(br, min_edge):
         exp = (km.get("close_time") or "")[:10]
         if exp not in by_day: continue
         hi, stype, fl, cp = by_day[exp], km.get("strike_type"), km.get("floor_strike"), km.get("cap_strike")
-        fp = (0.85 if hi >= fl + 2 else (0.65 if hi > fl else 0.15)) if (stype == "greater" and fl is not None) else ((0.85 if hi <= cp - 2 else (0.65 if hi < cp else 0.15)) if (stype == "less" and cp is not None) else ((0.72 if fl <= hi <= cp else 0.12) if (stype == "between" and fl is not None and cp is not None) else None))
+        cdf = lambda x: 0.5 * (1.0 + math.erf((x - hi) / (2.5 * 1.4142)))
+        fp = (1.0 - cdf(fl + 0.5)) if (stype == "greater" and fl is not None) else (cdf(cp - 0.5) if (stype == "less" and cp is not None) else ((cdf(cp + 0.5) - cdf(fl - 0.5)) if (stype == "between" and fl is not None and cp is not None) else None))
         if fp is None: continue
         res = evaluate_offer(fp, km, min_edge, True)
         if res:
