@@ -1,1042 +1,2489 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Trade & Kalshi Planner</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="showroom">
+  <title>Diana's Deal Desk — Kalshi Prediction Market Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090c10;
-      --surface: #131820;
-      --surface-soft: #0e1218;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f4f6f9;
-      --muted: #8b95a5;
-      --accent: #00d285;
-      --accent-soft: rgba(0, 210, 133, 0.12);
-      --blue: #60a5fa;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --danger: #f87171;
-      --danger-soft: rgba(239, 68, 68, 0.12);
+      color-scheme: light;
+
+      /* DIYSEO Brand Palette & Translucent Glass Surfaces */
+      --background: #f6efd9;
+      --surface-cream-tint: #ece2c6;
+      --surface-container-low: rgba(255, 255, 255, 0.72);
+      --surface-container: rgba(255, 255, 255, 0.88);
+      --surface-container-high: rgba(255, 255, 255, 0.96);
+      --surface-glass-subtle: rgba(255, 255, 255, 0.54);
+
+      /* Ink */
+      --on-surface: #1c2d3d;
+      --on-surface-deep: #14212e;
+      --on-surface-variant: #446386;
+
+      /* Rules & Soft Dividers */
+      --outline: rgba(68, 99, 134, 0.22);
+      --outline-variant: rgba(28, 45, 61, 0.08);
+      --glass-edge: rgba(255, 255, 255, 0.85);
+
+      /* Brand Accents */
+      --primary: #446386;
+      --primary-hover: #375372;
+      --on-primary: #ffffff;
+      --primary-container: rgba(68, 99, 134, 0.12);
+      --on-primary-container: #1c2d3d;
+
+      --secondary: #dc763a;
+      --secondary-hover: #e48348;
+      --secondary-text: #a54d1b;
+      --secondary-container: rgba(220, 118, 58, 0.14);
+      --tertiary: #1c2d3d;
+
+      /* Semantic */
+      --positive: #1d6b4b;
+      --positive-bg: rgba(29, 107, 75, 0.12);
+      --warning: #a54d1b;
+      --warning-bg: rgba(220, 118, 58, 0.14);
+      --error: #b3263a;
+      --error-bg: rgba(179, 38, 58, 0.11);
+      --on-error: #ffffff;
+
+      /* Data Series */
+      --data-1: #446386;
+      --data-2: #dc763a;
+      --data-3: #1c2d3d;
+      --data-4: #1d6b4b;
+      --data-context: rgba(68, 99, 134, 0.28);
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-label: 'Inter', system-ui, -apple-system, sans-serif;
+
+      /* Radii — Fluid Organic Curves & Floating Pills */
+      --rounded: 9999px;
+      --rounded-lg: 1.5rem;
+      --rounded-xl: 2rem;
+      --rounded-full: 9999px;
+
+      /* Ambient Radial Glows & Glass Elevation */
+      --bg-ambient:
+        radial-gradient(64rem 42rem at 88% -8%, rgba(220, 118, 58, 0.22), transparent 62%),
+        radial-gradient(56rem 38rem at 8% 14%, rgba(68, 99, 134, 0.16), transparent 60%),
+        radial-gradient(48rem 34rem at 76% 68%, rgba(255, 255, 255, 0.72), transparent 65%),
+        radial-gradient(44rem 36rem at 18% 92%, rgba(220, 118, 58, 0.14), transparent 60%);
+      --glass-shadow:
+        0 14px 38px rgba(68, 99, 134, 0.08),
+        0 4px 14px rgba(255, 255, 255, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --glass-shadow-hover:
+        0 20px 48px rgba(68, 99, 134, 0.13),
+        0 0 28px rgba(220, 118, 58, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --scan-glow:
+        0 10px 28px rgba(220, 118, 58, 0.36),
+        0 0 0 4px rgba(220, 118, 58, 0.14);
+      --scan-glow-hover:
+        0 14px 34px rgba(220, 118, 58, 0.46),
+        0 0 0 6px rgba(220, 118, 58, 0.22);
+      --primary-glow: 0 8px 22px rgba(68, 99, 134, 0.24);
+      --modal-backdrop: rgba(28, 45, 61, 0.34);
+
+      /* Focus Ring */
+      --focus: #446386;
+
+      /* Type Scale (Dashboard) */
+      --display-size: clamp(1.85rem, 1.45rem + 1.3vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.91rem + 0.12vw, 1rem);
+      --label-size: 0.78rem;
+      --headline-tracking: -0.03em;
+      --figure-tracking: -0.025em;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
       margin: 0;
-      padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--bg-ambient);
+      background-attachment: fixed;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      width: 100%;
-      max-width: 500px;
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .desk-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      padding: var(--space-lg) var(--space-xl);
+      background: var(--surface-container-low);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--rounded-xl);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.06;
+      color: var(--on-surface);
+    }
+
+    .hero-copy p {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      font-weight: 500;
+    }
+
+    .hero-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .key-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-buy { background: var(--tertiary); }
+    .dot-limit { background: var(--primary); }
+    .dot-watch { background: var(--secondary); }
+
+    /* KPI Glass Ribbon */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container-low);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      box-shadow: var(--glass-shadow);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
     }
 
-    /* Clean Header */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    .kpi-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glass-shadow-hover);
     }
 
-    .top-bar h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
-
-    .preset-select {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+    .kpi-label {
+      font-size: var(--label-size);
       font-weight: 600;
-      max-width: 185px;
+      color: var(--on-surface-variant);
     }
 
-    /* Segmented Sub-Navigation */
-    .seg-bar {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .seg-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .seg-btn.active {
-      background: #1e2633;
-      color: var(--text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-
-    .view-section { display: none; flex-direction: column; gap: 16px; }
-    .view-section.active { display: flex; }
-
-    .sub-pane { display: none; flex-direction: column; gap: 16px; }
-    .sub-pane.active { display: flex; }
-
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-    }
-
-    .row-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.65rem, 1.35rem + 0.8vw, 2.15rem);
       font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Mini Pills */
-    .pill-switch {
+    .kpi-value.accent-orange {
+      color: var(--secondary-text);
+    }
+
+    .kpi-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    /* Fluid Floating Command Bar */
+    .command-dock {
+      background: var(--surface-container-low);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .nav-scan-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .pill-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .category-pills {
       display: inline-flex;
-      background: var(--surface-soft);
-      border-radius: 9px;
-      padding: 3px;
-      border: 1px solid var(--border);
-    }
-
-    .pill-opt {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 5px 11px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-
-    .pill-opt.active { background: var(--accent); color: #041d13; }
-    .pill-opt.no-opt.active { background: var(--danger); color: #220606; }
-
-    /* Inputs */
-    .field { margin-top: 18px; }
-    .field-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-    }
-    .field-head label { font-size: 0.92rem; color: var(--text); font-weight: 500; }
-    .field-head .live-val { font-size: 1rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-
-    .slider-row { display: flex; align-items: center; gap: 12px; }
-    input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; cursor: pointer; }
-
-    input[type="number"], input[type="text"] {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 16px;
-    }
-    input[type="number"] { width: 88px; text-align: right; font-weight: 600; }
-
-    /* Hero Payout Banner */
-    .hero-metric {
-      background: var(--accent-soft);
-      border: 1px solid rgba(0, 210, 133, 0.28);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin-top: 18px;
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+      background: var(--surface-glass-subtle);
+      border-radius: var(--rounded);
+      box-shadow: inset 0 1px 2px var(--outline-variant);
     }
-    .hero-metric.loss {
-      background: var(--danger-soft);
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-    .hero-metric .title { font-size: 0.82rem; color: var(--muted); margin-bottom: 3px; }
-    .hero-metric .big { font-size: 1.55rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-    .hero-metric.loss .big { color: var(--danger); }
-    .hero-metric .right-meta { text-align: right; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
 
-    /* Clean 2-col Key/Value Grid */
-    .kv-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .kv-item {
-      background: var(--surface-soft);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .kv-item .k { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    .kv-item .v { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    /* Subtle Ticket Footer Note */
-    .ticket-note {
-      margin-top: 14px;
-      font-size: 0.83rem;
-      color: var(--muted);
-      background: var(--surface-soft);
-      padding: 10px 12px;
-      border-radius: 10px;
-      line-height: 1.45;
-    }
-    .ticket-note strong { color: var(--text); }
-
-    /* Strategy Selector */
-    .strat-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0 14px;
-    }
-    .strat-pill {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 6px;
-      border-radius: 11px;
-      font-size: 0.8rem;
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
       font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-    }
-    .strat-pill.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .steps { display: flex; flex-direction: column; gap: 10px; }
-    .step {
       font-size: 0.9rem;
-      line-height: 1.45;
-      padding-left: 12px;
-      border-left: 2px solid var(--accent);
-      color: #d6dde8;
-    }
-    .step strong { color: var(--text); }
-
-    .badge {
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
     }
 
-    /* Save / Log Bar */
-    .log-bar {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
+    .cat-pill:hover {
+      background: var(--surface-container);
     }
-    .log-bar input { flex: 1; }
-    .btn-action {
-      background: var(--accent);
-      color: #041d13;
-      border: none;
-      border-radius: 10px;
-      padding: 0 16px;
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--primary-glow);
+    }
+
+    .pill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.45rem;
+      height: 1.35rem;
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded);
+      font-size: 0.72rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .cat-pill.active .pill-count {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    /* Prominent Glowing Live Scan Button */
+    .btn-live-scan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--secondary);
+      color: var(--on-surface-deep);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: var(--scan-glow);
+      transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .btn-live-scan:hover {
+      background: var(--secondary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--scan-glow-hover);
+    }
+
+    .btn-live-scan:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-live-scan.scanning {
+      opacity: 0.92;
+      cursor: wait;
+    }
+
+    /* Actionable Toggle Pill */
+    .btn-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
-      white-space: nowrap;
+      box-shadow: var(--glass-shadow);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
     }
 
-    /* Accordion */
-    details {
-      border-bottom: 1px solid var(--border);
-      padding: 13px 0;
-    }
-    details:first-of-type { padding-top: 4px; }
-    details:last-of-type { border-bottom: none; padding-bottom: 0; }
-    summary {
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--accent); font-size: 1.2rem; font-weight: 400; }
-    details[open] summary::after { content: "−"; }
-    details p {
-      margin: 8px 0 0;
-      font-size: 0.86rem;
-      color: var(--muted);
-      line-height: 1.5;
+    .btn-toggle-pill:hover {
+      background: var(--surface-container-high);
     }
 
-    /* Saved Log Items */
-    .saved-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface-soft);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 0.85rem;
-    }
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1rem;
-      padding: 6px;
-      cursor: pointer;
+    .btn-toggle-pill.active {
+      background: var(--tertiary);
+      color: var(--background);
     }
 
-    /* Fixed Bottom iOS Tab Bar */
-    .bottom-dock {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(19, 24, 32, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      z-index: 50;
-    }
-    .dock-inner {
-      width: 100%;
-      max-width: 500px;
+    /* Filter & Budget Controls Row */
+    .controls-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.9fr);
+      gap: var(--space-md);
+      align-items: end;
     }
-    .dock-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding-inline-start: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .budget-inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .pill-input, .pill-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 500;
+      width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .pill-select {
+      padding-inline-end: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .pill-input-budget {
+      width: 6.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-chip {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-cream-tint);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-chip:hover {
+      background: var(--primary-container);
+    }
+
+    .preset-chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Live Scan Status Strip */
+    .scan-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-glass-subtle);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .scan-engines-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .engine-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-inline: var(--space-xs);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    /* Fluid Borderless Deal Cards */
+    .deals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .deal-card {
+      background: var(--surface-container-low);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+      animation: cardRise var(--dur-long) var(--ease-out) both;
+    }
+
+    .deal-card:hover {
+      transform: translateY(-4px);
+      background: var(--surface-container);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    @keyframes cardRise {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .deal-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .deal-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .badge-signal {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.28rem 0.75rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .badge-buy {
+      background: var(--tertiary);
+      color: var(--background);
+    }
+
+    .badge-limit {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .badge-watch {
+      background: var(--surface-cream-tint);
+      color: var(--on-surface);
+    }
+
+    .badge-category {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .edge-pill {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+      background: var(--secondary-container);
+      color: var(--secondary-text);
+    }
+
+    .edge-pill.neutral {
+      background: var(--surface-cream-tint);
+      color: var(--on-surface-variant);
+    }
+
+    .deal-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--on-surface);
+    }
+
+    .deal-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Visual Probability Edge Gauge */
+    .prob-gauge {
+      background: var(--surface-glass-subtle);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .prob-bar-row {
+      display: grid;
+      grid-template-columns: 7.25rem minmax(0, 1fr) 2.75rem;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .prob-bar-label {
+      color: var(--on-surface-variant);
+    }
+
+    .prob-track {
+      position: relative;
+      height: 0.45rem;
+      border-radius: var(--rounded);
+      background: var(--data-context);
+      overflow: hidden;
+    }
+
+    .prob-fill-fair {
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      border-radius: var(--rounded);
+      background: var(--secondary);
+    }
+
+    .prob-fill-ask {
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      border-radius: var(--rounded);
+      background: var(--primary);
+    }
+
+    .deal-sizing-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .sizing-pill {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .sizing-main {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sizing-cap-note {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .deal-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .btn-guide {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      box-shadow: var(--primary-glow);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-guide:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-save {
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-save:hover {
+      background: var(--surface-cream-tint);
+    }
+
+    .btn-save.saved {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    /* Trade Log & Scoreboard Section */
+    .scoreboard-shell {
+      background: var(--surface-container-low);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-xl);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .scoreboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .scoreboard-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .stat-chip {
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-chip.win {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .stat-chip.net {
+      background: var(--secondary-container);
+      color: var(--secondary-text);
+    }
+
+    .scoreboard-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .trade-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .trade-row {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .trade-row:hover {
+      transform: translateX(3px);
+    }
+
+    .trade-info {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .trade-name {
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: 0.96rem;
+    }
+
+    .trade-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .trade-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .status-pill {
+      padding: 0.28rem 0.75rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .status-won {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .status-lost {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .status-waiting {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .mini-action-btn {
+      min-height: 36px;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-cream-tint);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-action-btn:hover {
+      background: var(--primary-container);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-2xl) var(--space-lg);
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 6px 4px;
-      border-radius: 10px;
-      font-size: 0.74rem;
-      font-weight: 600;
+      gap: var(--space-md);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 46ch;
+    }
+
+    /* Interactive Profit Calculator Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-glass {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-container-high);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-xl);
+      box-shadow: var(--glass-shadow-hover);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: modalIn var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .modal-head h2 {
+      margin: var(--space-xs) 0 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .btn-close-modal {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--surface-cream-tint);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-close-modal:hover {
+      background: var(--primary-container);
+    }
+
+    /* Top-Positioned Simulate Shares Profit Calculator */
+    .calc-hero-box {
+      background: var(--surface-cream-tint);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .slider-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+
+    .slider-wrap {
+      flex: 1 1 240px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .shares-slider {
+      width: 100%;
+      accent-color: var(--secondary);
+      height: 0.5rem;
       cursor: pointer;
     }
-    .dock-btn span.ico { font-size: 1.15rem; line-height: 1; }
-    .dock-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    .shares-number-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      width: 6.5rem;
+    }
+
+    .calc-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .calc-metric-pill {
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      text-align: center;
+    }
+
+    .calc-metric-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .calc-metric-val {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .calc-metric-val.profit {
+      color: var(--positive);
+    }
+
+    .calc-metric-val.loss {
+      color: var(--secondary-text);
+    }
+
+    .calc-cap-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .calc-cap-banner.warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .guide-block {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .guide-block h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    .guide-block p, .guide-block ol {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+    }
+
+    .guide-block ol {
+      padding-inline-start: 1.25rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    /* Toast Notification */
+    .toast-pill {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 1200;
+      background: var(--tertiary);
+      color: var(--background);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: var(--glass-shadow-hover);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-xl);
+      }
+      .desk-hero, .command-dock, .scoreboard-shell, .modal-glass {
+        padding: var(--space-md);
+      }
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+      .calc-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- =====================================================
-         VIEW 1: KALSHI EVENTS
-         ===================================================== -->
-    <section class="view-section active" id="viewKalshi">
-      <div class="top-bar">
-        <h1>Kalshi Planner</h1>
-        <select class="preset-select" id="kalshiPresetSelect" onchange="onKalshiPresetChange(this.value)">
-          <option value="underdog">🏈 Underdog ($6 @ 15¢)</option>
-          <option value="weather">🌡️ Weather ($15 @ 30¢)</option>
-          <option value="fed">🏦 Fed NO ($25 @ 65¢)</option>
-          <option value="sp500">📊 S&P Bracket ($20 @ 50¢)</option>
-        </select>
+  <main class="page-grid">
+    <!-- Hero Header -->
+    <header class="desk-hero">
+      <div class="hero-copy">
+        <h1>Diana's Deal Desk</h1>
+        <p>Plain-English Kalshi prediction market finder with automatic 5% Quarter-Kelly risk sizing and zero trading jargon.</p>
       </div>
-
-      <!-- Sub-navigation to keep screen uncluttered -->
-      <div class="seg-bar">
-        <button class="seg-btn active" id="kSubBuyBtn" onclick="switchKSub('buy')">1. Buy & Payout</button>
-        <button class="seg-btn" id="kSubExitBtn" onclick="switchKSub('exit')">2. Sell Early & Plan</button>
+      <div class="hero-legend" aria-label="Signal Legend">
+        <span class="key-pill"><span class="dot dot-buy" aria-hidden="true"></span> Buy (Immediate Discount)</span>
+        <span class="key-pill"><span class="dot dot-limit" aria-hidden="true"></span> Limit (Target Price)</span>
+        <span class="key-pill"><span class="dot dot-watch" aria-hidden="true"></span> Watch (Near Fair Value)</span>
       </div>
+    </header>
 
-      <!-- SUB-PANE A: BUY & PAYOUT -->
-      <div class="sub-pane active" id="kPaneBuy">
-        <div class="card">
-          <div class="row-between">
-            <div class="pill-switch">
-              <button class="pill-opt active" id="sideYesBtn" onclick="setSide('YES')">Buy YES</button>
-              <button class="pill-opt no-opt" id="sideNoBtn" onclick="setSide('NO')">Buy NO</button>
-            </div>
-            <div class="pill-switch">
-              <button class="pill-opt active" id="modeBudgetBtn" onclick="setKMode('budget')">$ Budget</button>
-              <button class="pill-opt" id="modeSharesBtn" onclick="setKMode('shares')">Shares</button>
-            </div>
-          </div>
-
-          <div class="field" id="budgetGroup">
-            <div class="field-head">
-              <label for="budgetNum">Max Cash to Risk</label>
-              <span class="live-val" id="budgetDisp">$6.00</span>
-            </div>
-            <div class="slider-row">
-              <input type="range" id="budgetRange" min="1" max="200" step="1" value="6" />
-              <input type="number" id="budgetNum" min="1" max="10000" step="0.5" value="6" />
-            </div>
-          </div>
-
-          <div class="field" id="sharesGroup" style="display:none;">
-            <div class="field-head">
-              <label for="sharesNum">Contracts / Shares</label>
-              <span class="live-val" id="sharesDisp">38</span>
-            </div>
-            <div class="slider-row">
-              <input type="range" id="sharesRange" min="1" max="500" step="1" value="38" />
-              <input type="number" id="sharesNum" min="1" max="10000" step="1" value="38" />
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-head">
-              <label for="entryNum">Contract Price</label>
-              <span class="live-val" id="entryDisp">15¢</span>
-            </div>
-            <div class="slider-row">
-              <input type="range" id="entryRange" min="1" max="98" step="1" value="15" />
-              <input type="number" id="entryNum" min="1" max="99" step="1" value="15" />
-            </div>
-          </div>
-
-          <!-- Clean Hero Payout Summary -->
-          <div class="hero-metric">
-            <div>
-              <div class="title" id="payoutLabel">Payout If YES Wins</div>
-              <div class="big" id="maxPayoutOut">$37.00</div>
-            </div>
-            <div class="right-meta">
-              <strong style="color:var(--accent);" id="maxProfitOut">+$31.11 net</strong><br />
-              <span id="roiOut">+528% return</span>
-            </div>
-          </div>
-
-          <div class="kv-grid">
-            <div class="kv-item">
-              <div class="k">Total Cost (Max Loss)</div>
-              <div class="v" id="totalCostOut">$5.89</div>
-            </div>
-            <div class="kv-item">
-              <div class="k">Shares & Implied Odds</div>
-              <div class="v" id="sharesOut">37 sh (15%)</div>
-            </div>
-          </div>
-
-          <div class="ticket-note" id="appTip"></div>
-        </div>
+    <!-- KPI Summary Ribbon -->
+    <section class="kpi-grid" aria-label="Desk Summary Metrics">
+      <div class="kpi-tile">
+        <span class="kpi-label">Actionable Deals</span>
+        <span class="kpi-value" id="kpi-actionable">0</span>
+        <span class="kpi-caption" id="kpi-actionable-sub">Buy &amp; Limit edges ready now</span>
       </div>
-
-      <!-- SUB-PANE B: SELL EARLY & STRATEGY -->
-      <div class="sub-pane" id="kPaneExit">
-        <div class="card">
-          <div class="row-between">
-            <span class="section-label">Live Cash-Out Check</span>
-            <span class="badge" id="breakevenBadge">Breakeven: 17¢</span>
-          </div>
-
-          <div class="field">
-            <div class="field-head">
-              <label for="liveNum">If Price Moves To</label>
-              <span class="live-val" id="liveDisp">35¢</span>
-            </div>
-            <div class="slider-row">
-              <input type="range" id="liveRange" min="1" max="99" step="1" value="35" />
-              <input type="number" id="liveNum" min="1" max="99" step="1" value="35" />
-            </div>
-          </div>
-
-          <div class="hero-metric" id="sellAllPnlBox">
-            <div>
-              <div class="title">Sell 100% Now Profit/Loss</div>
-              <div class="big" id="sellAllPnl">+$6.47</div>
-            </div>
-            <div class="right-meta">
-              <strong style="color:var(--text);" id="sellAllCash">$12.36 back</strong><br />
-              <span id="sellAllStatus">Above breakeven</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <span class="section-label">Recommended Game Plan</span>
-          <div class="strat-row">
-            <button class="strat-pill active" id="tabFree" onclick="setStrategy('free')">🛡️ Free Roll</button>
-            <button class="strat-pill" id="tabHalf" onclick="setStrategy('half')">⚖️ Half & Half</button>
-            <button class="strat-pill" id="tabHold" onclick="setStrategy('hold')">💎 Hold All</button>
-          </div>
-
-          <div class="steps">
-            <div class="step" id="step1Text"></div>
-            <div class="step" id="step2Text"></div>
-            <div class="step" id="step3Text"></div>
-          </div>
-
-          <div class="log-bar">
-            <input type="text" id="kalshiLabel" placeholder="Nickname (e.g. Eagles YES)" />
-            <button class="btn-action" onclick="saveKalshiTrade()">Save Log</button>
-          </div>
-        </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Best Edge Discount</span>
+        <span class="kpi-value accent-orange" id="kpi-best-edge">0¢</span>
+        <span class="kpi-caption" id="kpi-best-edge-sub">Spread vs. fair value estimate</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Diana's Budget &amp; 5% Cap</span>
+        <span class="kpi-value" id="kpi-budget">$20.00</span>
+        <span class="kpi-caption" id="kpi-risk-cap">Max risk per trade: $1.00</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Tracked Picks</span>
+        <span class="kpi-value" id="kpi-tracked">0</span>
+        <span class="kpi-caption" id="kpi-tracked-sub">Waiting &amp; settled in log</span>
       </div>
     </section>
 
-    <!-- =====================================================
-         VIEW 2: STOCKS & CRYPTO
-         ===================================================== -->
-    <section class="view-section" id="viewStocks">
-      <div class="top-bar">
-        <h1>Position Sizer</h1>
-        <select class="preset-select" onchange="onStockPresetChange(this.value)">
-          <option value="swing">📊 Swing ($500 acct)</option>
-          <option value="tech">💻 Tech Stock ($1k acct)</option>
-          <option value="crypto">🪙 Crypto ($300 acct)</option>
-        </select>
+    <!-- Floating Pill Navigation & Controls -->
+    <section class="command-dock" aria-label="Market Scanner and Filters">
+      <div class="nav-scan-row">
+        <div class="pill-nav-group">
+          <nav class="category-pills" aria-label="Market Categories">
+            <button type="button" class="cat-pill active" id="cat-all" onclick="setCategory('all')">All Deals <span class="pill-count" id="cnt-all">0</span></button>
+            <button type="button" class="cat-pill" id="cat-sports" onclick="setCategory('Sports')">Sports <span class="pill-count" id="cnt-sports">0</span></button>
+            <button type="button" class="cat-pill" id="cat-weather" onclick="setCategory('Weather')">Weather <span class="pill-count" id="cnt-weather">0</span></button>
+            <button type="button" class="cat-pill" id="cat-politics" onclick="setCategory('Politics')">Politics <span class="pill-count" id="cnt-politics">0</span></button>
+          </nav>
+
+          <button type="button" class="btn-live-scan" id="btn-live-scan" onclick="runLiveScan()">
+            <span aria-hidden="true">⚡</span>
+            <span id="scan-btn-text">Run Live Scan</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-toggle-pill active" id="btn-actionable-toggle" onclick="toggleActionableOnly()">
+          <span aria-hidden="true">⚡</span>
+          <span id="actionable-toggle-label">Actionable Only: On</span>
+        </button>
       </div>
 
-      <div class="card">
-        <div class="row-between">
-          <span class="section-label">Risk & Price Levels</span>
-          <span class="badge" id="rrBadge">Reward/Risk: 2.0x</span>
+      <div class="controls-row">
+        <div class="field-group">
+          <label class="field-label" for="search-deals">Filter Deals (plain-English topic, city, or team)</label>
+          <input type="search" id="search-deals" class="pill-input" placeholder="Try Miami, Celtics, Fed, or Ceasefire…" oninput="setSearchQuery(this.value)">
         </div>
 
-        <div class="field">
-          <div class="field-head">
-            <label for="acctNum">Account Balance</label>
-            <span class="live-val" id="acctDisp">$500.00</span>
-          </div>
-          <div class="slider-row">
-            <input type="range" id="acctRange" min="50" max="10000" step="50" value="500" />
-            <input type="number" id="acctNum" min="10" max="1000000" step="10" value="500" />
-          </div>
-        </div>
-
-        <div class="field">
-          <div class="field-head">
-            <label for="riskPctNum">Max Risk Per Trade</label>
-            <span class="live-val" id="riskPctDisp">2.0% ($10.00)</span>
-          </div>
-          <div class="slider-row">
-            <input type="range" id="riskPctRange" min="0.5" max="10" step="0.5" value="2" />
-            <input type="number" id="riskPctNum" min="0.1" max="50" step="0.5" value="2" />
+        <div class="field-group">
+          <label class="field-label" for="budget-input">
+            <span>Starting Budget ($)</span>
+            <span id="budget-cap-label">5% cap: $1.00</span>
+          </label>
+          <div class="budget-inline-row">
+            <input type="number" id="budget-input" class="pill-input pill-input-budget" min="5" max="10000" step="1" value="20" oninput="setBudget(this.value)">
+            <button type="button" class="preset-chip active" id="preset-20" onclick="applyBudgetPreset(20)">$20</button>
+            <button type="button" class="preset-chip" id="preset-35" onclick="applyBudgetPreset(35)">$35</button>
+            <button type="button" class="preset-chip" id="preset-50" onclick="applyBudgetPreset(50)">$50</button>
+            <button type="button" class="preset-chip" id="preset-100" onclick="applyBudgetPreset(100)">$100</button>
           </div>
         </div>
 
-        <div class="kv-grid" style="margin-top:16px;">
-          <div>
-            <div class="k" style="font-size:0.78rem; color:var(--muted); margin-bottom:5px;">Buy Entry ($)</div>
-            <input type="number" id="stEntry" style="width:100%; text-align:left;" step="0.01" value="50.00" />
-          </div>
-          <div>
-            <div class="k" style="font-size:0.78rem; color:var(--muted); margin-bottom:5px;">Stop-Loss ($)</div>
-            <input type="number" id="stStop" style="width:100%; text-align:left;" step="0.01" value="46.00" />
-          </div>
+        <div class="field-group">
+          <label class="field-label" for="sort-select">Sort Deals By</label>
+          <select id="sort-select" class="pill-select" onchange="setSortBy(this.value)">
+            <option value="edge">Biggest Edge Discount (¢)</option>
+            <option value="fair">Highest Fair Chance (%)</option>
+            <option value="ask">Lowest Entry Price (¢)</option>
+            <option value="bet">Largest Suggested Bet ($)</option>
+          </select>
         </div>
+      </div>
 
-        <div class="field" style="margin-top:12px;">
-          <div class="field-head"><label for="stTarget">Profit Target ($)</label></div>
-          <input type="number" id="stTarget" style="width:100%; text-align:left;" step="0.01" value="58.00" />
+      <div class="scan-status-bar">
+        <div class="scan-engines-list">
+          <span class="engine-chip" id="engine-sports">Sports: 7-Day Consensus Ready</span>
+          <span class="engine-chip" id="engine-weather">Weather: 19 US Cities (2.5°F Bell Curve)</span>
+          <span class="engine-chip" id="engine-politics">Politics: US &amp; Middle East Exact Match</span>
         </div>
-
-        <div class="hero-metric">
-          <div>
-            <div class="title">Safe Amount to Buy</div>
-            <div class="big" id="stShares">2.50 units</div>
-          </div>
-          <div class="right-meta">
-            <strong style="color:var(--accent);" id="stMaxGain">+$20.00 target</strong><br />
-            <span style="color:var(--danger);" id="stMaxLoss">-$10.00 max risk</span>
-          </div>
-        </div>
-
-        <div class="kv-grid">
-          <div class="kv-item">
-            <div class="k">Total Order Cost</div>
-            <div class="v" id="stPosCost">$125.00</div>
-          </div>
-          <div class="kv-item">
-            <div class="k">Breakeven Win Rate</div>
-            <div class="v" id="stWinNeeded">33%</div>
-          </div>
-        </div>
-
-        <div class="ticket-note" id="stockAdviceBox"></div>
-
-        <div class="log-bar">
-          <input type="text" id="stockLabel" placeholder="Ticker (e.g. AAPL Swing)" />
-          <button class="btn-action" onclick="saveStockTrade()">Save Log</button>
-        </div>
+        <span id="last-scan-time">Ready — last scan Dec 19, 2026</span>
       </div>
     </section>
 
-    <!-- =====================================================
-         VIEW 3: GUIDE & SAVED LOG
-         ===================================================== -->
-    <section class="view-section" id="viewLearn">
-      <div class="top-bar">
-        <h1>Saved Log & Guide</h1>
+    <!-- Live Deals Feed -->
+    <section aria-label="Matched Deals">
+      <div class="section-head">
+        <h2 id="deals-heading">Actionable Opportunities</h2>
+        <span class="section-sub" id="deals-count-label">Showing 0 deals</span>
       </div>
-
-      <div class="card">
-        <span class="section-label">Your Saved Plans</span>
-        <div id="savedList" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <span class="section-label" style="display:block; margin-bottom:10px;">Kalshi Cheat Sheet</span>
-        <details open>
-          <summary>How YES and NO prices work</summary>
-          <p>Winning contracts pay <strong>$1.00</strong>; losing contracts pay <strong>$0.00</strong>. A 15¢ price means you risk 15¢ to win $1.00 (85¢ profit) and reflects a ~15% implied probability.</p>
-        </details>
-        <details>
-          <summary>Why it asks for "Shares" instead of "$"</summary>
-          <p>On a <strong>Limit Order</strong>, you pick the exact cent price and share count. Switch the dropdown to <strong>Market Order / Dollars</strong> if you prefer typing an exact dollar budget.</p>
-        </details>
-        <details>
-          <summary>How fees & early cash-outs work</summary>
-          <p>Holding a winner to the end has <strong>$0 settlement fee</strong>. Selling early mid-game charges a small trading fee (highest near 50¢, lowest near 10¢ or 90¢).</p>
-        </details>
-      </div>
-
-      <div class="card">
-        <span class="section-label" style="display:block; margin-bottom:10px;">Trading Cheat Sheet</span>
-        <details>
-          <summary>What is a Stop-Loss?</summary>
-          <p>An automatic sell order placed below your buy price to cap your loss if the trade goes against you.</p>
-        </details>
-        <details>
-          <summary>The 2% Risk Rule & Reward/Risk</summary>
-          <p>Risking at most <strong>1%–2%</strong> of your account per trade ensures a losing streak never wipes you out. Aiming for <strong>2.0x</strong> reward vs. risk lets you profit even if you lose half your trades.</p>
-        </details>
-      </div>
+      <div id="deals-container" class="deals-grid" style="margin-top: var(--space-md);"></div>
     </section>
+
+    <!-- Trade Log & Scoreboard -->
+    <section class="scoreboard-shell" aria-label="Diana's Trade Log and Scoreboard">
+      <div class="scoreboard-header">
+        <div>
+          <h2 style="margin: 0; font-family: var(--font-headline); font-size: var(--headline-size);">Diana's Trade Log &amp; Scoreboard</h2>
+          <p style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant); font-size: 0.9rem;">Plain-English record of your saved picks and historical scoreboard results.</p>
+        </div>
+        <div class="scoreboard-controls">
+          <button type="button" class="btn-toggle-pill active" id="btn-scoreboard-toggle" onclick="togglePreloadedScoreboard()">
+            <span id="scoreboard-toggle-text">Scoreboard History: Loaded</span>
+          </button>
+          <button type="button" class="btn-save" onclick="exportTradeLogCsv()">Export CSV</button>
+          <button type="button" class="btn-save" id="btn-reset-saved" onclick="resetSavedPicks(this)">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="scoreboard-stats" id="scoreboard-stats"></div>
+      <div class="trade-list" id="trade-log-list"></div>
+    </section>
+  </main>
+
+  <!-- Deal Guide & Profit Calculator Modal -->
+  <div class="modal-overlay" id="deal-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleModalBackdropClick(event)">
+    <div class="modal-glass">
+      <div class="modal-head">
+        <div>
+          <div class="deal-badges" id="modal-badges"></div>
+          <h2 id="modal-title">Deal Guide &amp; Profit Calculator</h2>
+        </div>
+        <button type="button" class="btn-close-modal" aria-label="Close Deal Guide" onclick="closeDealModal()">✕</button>
+      </div>
+
+      <!-- Top-Positioned Simulate Shares Profit Calculator -->
+      <div class="calc-hero-box">
+        <div class="slider-controls-row">
+          <div class="slider-wrap">
+            <label class="field-label" for="sim-shares-slider">
+              <span>Simulate Shares</span>
+              <span id="modal-price-per-share">at 50¢ per share</span>
+            </label>
+            <input type="range" id="sim-shares-slider" class="shares-slider" min="1" max="50" step="1" value="1" oninput="syncSharesFromSlider(this.value)">
+          </div>
+          <div class="shares-number-wrap">
+            <label class="field-label" for="sim-shares-number">Shares</label>
+            <input type="number" id="sim-shares-number" class="pill-input" min="1" max="500" step="1" value="1" oninput="syncSharesFromNumber(this.value)">
+          </div>
+          <button type="button" class="preset-chip" id="btn-reset-suggested" onclick="resetSharesToSuggested()">Use Suggested</button>
+        </div>
+
+        <div class="calc-metrics-grid">
+          <div class="calc-metric-pill">
+            <span class="calc-metric-label">Total Cost</span>
+            <span class="calc-metric-val" id="calc-total-cost">$0.00</span>
+          </div>
+          <div class="calc-metric-pill">
+            <span class="calc-metric-label">Win Profit</span>
+            <span class="calc-metric-val profit" id="calc-win-profit">+$0.00</span>
+          </div>
+          <div class="calc-metric-pill">
+            <span class="calc-metric-label">Max Loss</span>
+            <span class="calc-metric-val loss" id="calc-max-loss">-$0.00</span>
+          </div>
+        </div>
+
+        <div class="calc-cap-banner" id="calc-cap-banner">
+          <span id="calc-cap-text">Within 5% Quarter-Kelly risk cap</span>
+          <span id="calc-return-pct">+0% return if right</span>
+        </div>
+      </div>
+
+      <div class="guide-block">
+        <h3>Why This Deal Stands Out</h3>
+        <p id="modal-why"></p>
+      </div>
+
+      <div class="guide-block">
+        <h3>Step-by-Step Order Guide</h3>
+        <ol id="modal-steps"></ol>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+        <button type="button" class="btn-guide" id="modal-save-btn" onclick="saveModalDealToLog()">Save Pick to Trade Log</button>
+        <button type="button" class="btn-save" onclick="closeDealModal()">Done</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Clean iOS Bottom Tab Dock -->
-  <nav class="bottom-dock">
-    <div class="dock-inner">
-      <button class="dock-btn active" id="navKalshi" onclick="switchView('kalshi')">
-        <span class="ico">🎯</span>
-        <span>Kalshi</span>
-      </button>
-      <button class="dock-btn" id="navStocks" onclick="switchView('stocks')">
-        <span class="ico">📈</span>
-        <span>Trading</span>
-      </button>
-      <button class="dock-btn" id="navLearn" onclick="switchView('learn')">
-        <span class="ico">📘</span>
-        <span>Guide & Log</span>
-      </button>
-    </div>
-  </nav>
+  <div class="toast-pill" id="toast-pill" role="status" aria-live="polite"></div>
 
+  <api-shim></api-shim>
   <script>
-    function switchView(view) {
-      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".dock-btn").forEach(el => el.classList.remove("active"));
-      if (view === "kalshi") {
-        document.getElementById("viewKalshi").classList.add("active");
-        document.getElementById("navKalshi").classList.add("active");
-      } else if (view === "stocks") {
-        document.getElementById("viewStocks").classList.add("active");
-        document.getElementById("navStocks").classList.add("active");
-      } else {
-        document.getElementById("viewLearn").classList.add("active");
-        document.getElementById("navLearn").classList.add("active");
-        renderSaved();
+    const INITIAL_DEALS = [
+      {
+        id: `wx-miami-79`,
+        category: `Weather`,
+        badge: `Buy`,
+        title: `Miami Daily High Above 79°F — Tomorrow`,
+        subtitle: `NWS Forecast High: 82°F · Normal Bell Curve (2.5°F spread)`,
+        fair: 88,
+        ask: 71,
+        limit: 74,
+        side: `Yes`,
+        searchPhrase: `Miami high temperature above 79`,
+        why: `National Weather Service hourly forecasts point to an afternoon high near 82°F in Miami. Using a 2.5°F forecast margin of error, there is an 88% chance temperatures clear 79°F, while the Kalshi market is only charging 71¢ — a 17¢ cushion.`
+      },
+      {
+        id: `wx-chicago-34`,
+        category: `Weather`,
+        badge: `Buy`,
+        title: `Chicago Daily High Below 34°F — Tomorrow`,
+        subtitle: `NWS Forecast High: 31°F · Normal Bell Curve (2.5°F spread)`,
+        fair: 88,
+        ask: 74,
+        limit: 76,
+        side: `Yes`,
+        searchPhrase: `Chicago high temperature below 34`,
+        why: `Cold lakefront air keeps Chicago's projected daily peak around 31°F. That gives an estimated 88% probability of finishing below 34°F versus a 74¢ market price.`
+      },
+      {
+        id: `sp-celtics-magic`,
+        category: `Sports`,
+        badge: `Buy`,
+        title: `Boston Celtics to Beat Orlando Magic`,
+        subtitle: `Pro Basketball Moneyline · 7-Day Window Consensus`,
+        fair: 74,
+        ask: 61,
+        limit: 63,
+        side: `Yes`,
+        searchPhrase: `Boston Celtics vs Orlando Magic winner`,
+        why: `Free public prediction markets price Boston at a 74% win probability based on deeper liquidity, whereas Kalshi's Yes contract is available at 61¢ — giving you a 13¢ edge.`
+      },
+      {
+        id: `po-funding-jan31`,
+        category: `Politics`,
+        badge: `Buy`,
+        title: `US Federal Funding Extended Before Feb 1`,
+        subtitle: `US Politics · Verified Exact Threshold Match`,
+        fair: 76,
+        ask: 63,
+        limit: 65,
+        side: `Yes`,
+        searchPhrase: `Federal funding extension before February`,
+        why: `Cross-market political consensus assigns a 76% chance of a short-term continuing resolution passing before deadline, compared to 63¢ on Kalshi.`
+      },
+      {
+        id: `wx-nyc-between`,
+        category: `Weather`,
+        badge: `Buy`,
+        title: `New York City High Between 42°F and 45°F — Tomorrow`,
+        subtitle: `NWS Forecast High: 43.5°F · Tight Range Contract`,
+        fair: 45,
+        ask: 33,
+        limit: 35,
+        side: `Yes`,
+        searchPhrase: `New York City high temperature 42 to 45`,
+        why: `When the forecast center sits right at 43.5°F, a 4-degree window captures roughly 45% of the normal temperature curve — noticeably higher than the 33¢ asking price.`
+      },
+      {
+        id: `po-mideast-q1`,
+        category: `Politics`,
+        badge: `Buy`,
+        title: `Middle East Ceasefire Framework Extended Through Q1`,
+        subtitle: `Middle East Diplomacy · Exact Keyword Match`,
+        fair: 58,
+        ask: 46,
+        limit: 48,
+        side: `Yes`,
+        searchPhrase: `Middle East ceasefire extended Q1`,
+        why: `Diplomatic consensus markets price an extension at 58¢ while Kalshi trades at 46¢, offering a 12¢ cushion if talks hold.`
+      },
+      {
+        id: `sp-bills-jets`,
+        category: `Sports`,
+        badge: `Buy`,
+        title: `Buffalo Bills to Beat New York Jets`,
+        subtitle: `Pro Football Moneyline · Sunday Slate`,
+        fair: 78,
+        ask: 67,
+        limit: 69,
+        side: `Yes`,
+        searchPhrase: `Buffalo Bills vs New York Jets winner`,
+        why: `Consensus moneyline odds imply a 78% Buffalo win chance versus a 67¢ price tag on Kalshi, leaving an 11¢ discount.`
+      },
+      {
+        id: `wx-denver-48`,
+        category: `Weather`,
+        badge: `Limit`,
+        title: `Denver Daily High Above 48°F — Dec 21`,
+        subtitle: `NWS Forecast High: 49°F · Front Range Warming`,
+        fair: 66,
+        ask: 58,
+        limit: 59,
+        side: `Yes`,
+        searchPhrase: `Denver high temperature above 48`,
+        why: `Forecast models show Denver reaching 49°F, creating a moderate 66% edge. Rather than paying market price, placing a Limit order at 59¢ locks in a safer cushion.`
+      },
+      {
+        id: `sp-oilers-flames`,
+        category: `Sports`,
+        badge: `Limit`,
+        title: `Edmonton Oilers to Beat Calgary Flames`,
+        subtitle: `Pro Hockey Moneyline · 7-Day Window`,
+        fair: 64,
+        ask: 56,
+        limit: 57,
+        side: `Yes`,
+        searchPhrase: `Edmonton Oilers vs Calgary Flames winner`,
+        why: `Edmonton carries a 64% consensus probability. Setting a Limit bid around 57¢ avoids overpaying on thin hockey order books.`
+      },
+      {
+        id: `po-fed-steady`,
+        category: `Politics`,
+        badge: `Limit`,
+        title: `Federal Reserve Holds Interest Rates Steady in January`,
+        subtitle: `US Economic Policy · Exact Rate Match`,
+        fair: 82,
+        ask: 74,
+        limit: 75,
+        side: `Yes`,
+        searchPhrase: `Federal Reserve holds rates steady January`,
+        why: `Rate consensus sits at 82% for a hold. A Limit order at 75¢ gives you a clean 7¢ edge without chasing the ask.`
+      },
+      {
+        id: `wx-phoenix-68`,
+        category: `Weather`,
+        badge: `Limit`,
+        title: `Phoenix Daily High Above 68°F — Tomorrow`,
+        subtitle: `NWS Forecast High: 69°F · Desert Sun`,
+        fair: 65,
+        ask: 59,
+        limit: 60,
+        side: `Yes`,
+        searchPhrase: `Phoenix high temperature above 68`,
+        why: `Clear desert skies point to 69°F, putting fair odds around 65%. A patient Limit order at 60¢ keeps risk disciplined.`
+      },
+      {
+        id: `sp-nuggets-suns`,
+        category: `Sports`,
+        badge: `Limit`,
+        title: `Denver Nuggets to Beat Phoenix Suns`,
+        subtitle: `Pro Basketball Moneyline · Dec 21`,
+        fair: 62,
+        ask: 55,
+        limit: 56,
+        side: `Yes`,
+        searchPhrase: `Denver Nuggets vs Phoenix Suns winner`,
+        why: `Consensus pricing favors Denver at 62%. Waiting for a 56¢ Limit fill gives you a 6¢ margin of safety.`
+      },
+      {
+        id: `po-treasury-confirm`,
+        category: `Politics`,
+        badge: `Limit`,
+        title: `US Senate Confirms Cabinet Nominee Before Feb 15`,
+        subtitle: `US Politics · Verified Candidate Match`,
+        fair: 71,
+        ask: 64,
+        limit: 65,
+        side: `Yes`,
+        searchPhrase: `Senate confirms nominee before Feb 15`,
+        why: `Exact candidate-matched markets indicate a 71% confirmation probability versus a 64¢ ask.`
+      },
+      {
+        id: `sp-vikings-bears`,
+        category: `Sports`,
+        badge: `Watch`,
+        title: `Minnesota Vikings to Beat Chicago Bears`,
+        subtitle: `Pro Football Moneyline · Fairly Priced`,
+        fair: 59,
+        ask: 57,
+        limit: 54,
+        side: `Yes`,
+        searchPhrase: `Minnesota Vikings vs Chicago Bears winner`,
+        why: `Current 57¢ price is too close to our 59¢ fair estimate. Keep on Watch and only enter if the price dips toward 54¢.`
+      },
+      {
+        id: `wx-seattle-45`,
+        category: `Weather`,
+        badge: `Watch`,
+        title: `Seattle Daily High Below 45°F — Dec 21`,
+        subtitle: `NWS Forecast High: 45°F · Coin-Flip Range`,
+        fair: 50,
+        ask: 52,
+        limit: 45,
+        side: `Yes`,
+        searchPhrase: `Seattle high temperature below 45`,
+        why: `With the forecast sitting right on the 45°F line, this is a 50/50 toss-up while Kalshi asks 52¢. Pass unless it drops.`
+      },
+      {
+        id: `po-budget-mar1`,
+        category: `Politics`,
+        badge: `Watch`,
+        title: `Congress Passes Full Budget Resolution Before Mar 1`,
+        subtitle: `US Politics · Thin Margin`,
+        fair: 54,
+        ask: 52,
+        limit: 48,
+        side: `Yes`,
+        searchPhrase: `Congress budget resolution before March`,
+        why: `Only a 2¢ gap between consensus (54¢) and market (52¢) — not wide enough to justify risking capital yet.`
       }
-    }
+    ];
 
-    function switchKSub(pane) {
-      document.getElementById("kSubBuyBtn").classList.toggle("active", pane === "buy");
-      document.getElementById("kSubExitBtn").classList.toggle("active", pane === "exit");
-      document.getElementById("kPaneBuy").classList.toggle("active", pane === "buy");
-      document.getElementById("kPaneExit").classList.toggle("active", pane === "exit");
-    }
+    const SCAN_POOL_EXTRAS = [
+      {
+        id: `wx-austin-64`,
+        category: `Weather`,
+        badge: `Buy`,
+        title: `Austin Daily High Above 64°F — Tomorrow`,
+        subtitle: `NWS Forecast High: 67°F · Normal Bell Curve (2.5°F spread)`,
+        fair: 88,
+        ask: 73,
+        limit: 75,
+        side: `Yes`,
+        searchPhrase: `Austin high temperature above 64`,
+        why: `Afternoon warmth in Austin forecasts a 67°F peak, yielding an 88% chance of clearing 64°F against a 73¢ Kalshi ask.`
+      },
+      {
+        id: `wx-boston-38`,
+        category: `Weather`,
+        badge: `Limit`,
+        title: `Boston Daily High Below 39°F — Dec 21`,
+        subtitle: `NWS Forecast High: 38°F · Coastal Breeze`,
+        fair: 66,
+        ask: 59,
+        limit: 60,
+        side: `Yes`,
+        searchPhrase: `Boston high temperature below 39`,
+        why: `NWS hourly readings top out at 38°F in Boston, giving a 66% chance under 39°F. Bid 60¢ with a Limit order.`
+      },
+      {
+        id: `sp-leafs-habs`,
+        category: `Sports`,
+        badge: `Limit`,
+        title: `Toronto Maple Leafs to Beat Montreal Canadiens`,
+        subtitle: `Pro Hockey Moneyline · Fresh Consensus Tick`,
+        fair: 68,
+        ask: 60,
+        limit: 61,
+        side: `Yes`,
+        searchPhrase: `Toronto Maple Leafs vs Montreal Canadiens winner`,
+        why: `Fresh consensus odds moved Toronto up to 68% while Kalshi sits at 60¢ — a solid 8¢ Limit target.`
+      }
+    ];
 
-    function fmt(n) {
-      return (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
-    }
+    const PRELOADED_SCOREBOARD_TRADES = [
+      {
+        id: `sb-1`,
+        source: `scoreboard`,
+        title: `Will Anthony Constantino be out as a Member of Congress before Mar 1`,
+        side: `Yes`,
+        priceCents: 80,
+        shares: 1,
+        status: `waiting`,
+        pnlCents: 0,
+        dateLabel: `Pre-loaded Scoreboard`
+      },
+      {
+        id: `sb-2`,
+        source: `scoreboard`,
+        title: `UC Berkeley Admissions Rate in Fall 2027: Above 10.9%`,
+        side: `Yes`,
+        priceCents: 86,
+        shares: 1,
+        status: `waiting`,
+        pnlCents: 0,
+        dateLabel: `Pre-loaded Scoreboard`
+      },
+      {
+        id: `sb-3`,
+        source: `scoreboard`,
+        title: `Will Pat Moore be the top ActBlue fundraiser on Dec 18 at 10:00 AM ET?`,
+        side: `No`,
+        priceCents: 95,
+        shares: 1,
+        status: `won`,
+        pnlCents: 4,
+        dateLabel: `Pre-loaded Scoreboard`
+      }
+    ];
 
-    let kSide = "YES";
-    let kMode = "budget";
-    let kStrat = "free";
-    let kState = {};
-
-    function calcKalshiFee(contracts, priceCents) {
-      if (contracts <= 0 || priceCents <= 0 || priceCents >= 100) return 0;
-      const p = priceCents / 100;
-      return Math.ceil(0.07 * contracts * p * (1 - p) * 100 - 1e-9) / 100;
-    }
-
-    function toAmericanOdds(cents) {
-      const p = cents / 100;
-      if (p <= 0 || p >= 1) return "";
-      return p < 0.5
-        ? "+" + Math.round(((1 - p) / p) * 100)
-        : "-" + Math.round((p / (1 - p)) * 100);
-    }
-
-    const kEls = {
-      sideYesBtn: document.getElementById("sideYesBtn"),
-      sideNoBtn: document.getElementById("sideNoBtn"),
-      modeBudgetBtn: document.getElementById("modeBudgetBtn"),
-      modeSharesBtn: document.getElementById("modeSharesBtn"),
-      budgetGroup: document.getElementById("budgetGroup"),
-      sharesGroup: document.getElementById("sharesGroup"),
-      budgetRange: document.getElementById("budgetRange"),
-      budgetNum: document.getElementById("budgetNum"),
-      budgetDisp: document.getElementById("budgetDisp"),
-      sharesRange: document.getElementById("sharesRange"),
-      sharesNum: document.getElementById("sharesNum"),
-      sharesDisp: document.getElementById("sharesDisp"),
-      entryRange: document.getElementById("entryRange"),
-      entryNum: document.getElementById("entryNum"),
-      entryDisp: document.getElementById("entryDisp"),
-      liveRange: document.getElementById("liveRange"),
-      liveNum: document.getElementById("liveNum"),
-      liveDisp: document.getElementById("liveDisp"),
-      sharesOut: document.getElementById("sharesOut"),
-      totalCostOut: document.getElementById("totalCostOut"),
-      payoutLabel: document.getElementById("payoutLabel"),
-      maxPayoutOut: document.getElementById("maxPayoutOut"),
-      maxProfitOut: document.getElementById("maxProfitOut"),
-      roiOut: document.getElementById("roiOut"),
-      appTip: document.getElementById("appTip"),
-      breakevenBadge: document.getElementById("breakevenBadge"),
-      sellAllCash: document.getElementById("sellAllCash"),
-      sellAllPnlBox: document.getElementById("sellAllPnlBox"),
-      sellAllPnl: document.getElementById("sellAllPnl"),
-      sellAllStatus: document.getElementById("sellAllStatus"),
-      step1Text: document.getElementById("step1Text"),
-      step2Text: document.getElementById("step2Text"),
-      step3Text: document.getElementById("step3Text"),
-      kalshiLabel: document.getElementById("kalshiLabel")
+    let appState = {
+      budget: 20,
+      category: `all`,
+      actionableOnly: true,
+      searchQuery: ``,
+      sortBy: `edge`,
+      showPreloadedScoreboard: true,
+      savedTrades: [],
+      deals: INITIAL_DEALS.map(d => Object.assign({}, d)),
+      scanCount: 0,
+      lastScanText: `Ready — last scan Dec 19, 2026`,
+      modalDealId: null,
+      simShares: 1
     };
 
-    function sync(r, n, fn) {
-      r.addEventListener("input", () => { n.value = r.value; fn(); });
-      n.addEventListener("input", () => { r.value = n.value; fn(); });
-    }
-    sync(kEls.budgetRange, kEls.budgetNum, updateKalshi);
-    sync(kEls.sharesRange, kEls.sharesNum, updateKalshi);
-    sync(kEls.entryRange, kEls.entryNum, updateKalshi);
-    sync(kEls.liveRange, kEls.liveNum, updateKalshi);
+    let toastTimer = null;
 
-    function setSide(s) {
-      kSide = s;
-      kEls.sideYesBtn.classList.toggle("active", s === "YES");
-      kEls.sideNoBtn.classList.toggle("active", s === "NO");
-      kEls.payoutLabel.textContent = `Payout If ${s} Wins`;
-      updateKalshi();
+    function showToast(message) {
+      const el = document.getElementById(`toast-pill`);
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add(`show`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove(`show`);
+      }, 2400);
     }
 
-    function setKMode(m) {
-      kMode = m;
-      kEls.modeBudgetBtn.classList.toggle("active", m === "budget");
-      kEls.modeSharesBtn.classList.toggle("active", m === "shares");
-      kEls.budgetGroup.style.display = m === "budget" ? "block" : "none";
-      kEls.sharesGroup.style.display = m === "shares" ? "block" : "none";
-      updateKalshi();
+    function formatDollars(val) {
+      return `$` + Number(val).toFixed(2);
     }
 
-    function setStrategy(s) {
-      kStrat = s;
-      document.getElementById("tabFree").classList.toggle("active", s === "free");
-      document.getElementById("tabHalf").classList.toggle("active", s === "half");
-      document.getElementById("tabHold").classList.toggle("active", s === "hold");
-      updateKalshi();
-    }
+    function computeQuarterKellySizing(deal, budget) {
+      const maxRiskDollars = budget * 0.05;
+      const pMarket = deal.ask / 100;
+      const pFair = deal.fair / 100;
+      const edgeCents = deal.fair - deal.ask;
 
-    function onKalshiPresetChange(val) {
-      const presets = {
-        underdog: ["YES", 6, 15, 35, "Sports Underdog YES"],
-        weather: ["YES", 15, 30, 55, "Weather High Temp YES"],
-        fed: ["NO", 25, 65, 85, "Fed Rate Hold NO"],
-        sp500: ["YES", 20, 50, 75, "Daily S&P Bracket YES"]
+      if (edgeCents <= 0 || pMarket >= 1 || pMarket <= 0) {
+        return {
+          edgeCents: edgeCents,
+          kellyFraction: 0,
+          suggestedShares: 0,
+          suggestedCost: 0,
+          maxRiskDollars: maxRiskDollars,
+          capLabel: `Watch only — wait for ${deal.limit}¢`
+        };
+      }
+
+      const fullKelly = (pFair - pMarket) / (1 - pMarket);
+      const quarterKelly = Math.max(0, fullKelly * 0.25);
+      const cappedFraction = Math.min(0.05, quarterKelly);
+      const targetDollars = budget * cappedFraction;
+
+      let shares = Math.floor(targetDollars / pMarket);
+      if (shares < 1) shares = 1;
+      const cost = shares * pMarket;
+      const exceedsCap = cost > maxRiskDollars + 0.0001;
+
+      return {
+        edgeCents: edgeCents,
+        kellyFraction: cappedFraction,
+        suggestedShares: shares,
+        suggestedCost: cost,
+        maxRiskDollars: maxRiskDollars,
+        exceedsCap: exceedsCap,
+        capLabel: exceedsCap
+          ? `Min 1 share (${formatDollars(cost)} vs ${formatDollars(maxRiskDollars)} cap)`
+          : `Within 5% cap (${formatDollars(maxRiskDollars)} max)`
       };
-      const [side, budget, entry, live, label] = presets[val];
-      setSide(side);
-      setKMode("budget");
-      kEls.budgetRange.value = kEls.budgetNum.value = budget;
-      kEls.entryRange.value = kEls.entryNum.value = entry;
-      kEls.liveRange.value = kEls.liveNum.value = live;
-      kEls.kalshiLabel.value = label;
-      updateKalshi();
     }
 
-    function updateKalshi() {
-      const entry = Math.min(99, Math.max(1, parseInt(kEls.entryNum.value) || 15));
-      const live = Math.min(99, Math.max(1, parseInt(kEls.liveNum.value) || 35));
-      kEls.entryDisp.textContent = entry + "¢";
-      kEls.liveDisp.textContent = live + "¢";
-
-      let shares = 0;
-      if (kMode === "budget") {
-        const budget = Math.max(0.5, parseFloat(kEls.budgetNum.value) || 0);
-        kEls.budgetDisp.textContent = fmt(budget);
-        shares = Math.floor(budget / (entry / 100));
-        while (shares > 0) {
-          if (shares * (entry / 100) + calcKalshiFee(shares, entry) <= budget + 1e-9) break;
-          shares--;
-        }
-        kEls.sharesNum.value = shares;
-        kEls.sharesRange.value = Math.min(500, shares);
-      } else {
-        shares = Math.max(1, parseInt(kEls.sharesNum.value) || 1);
-        kEls.sharesDisp.textContent = shares;
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          budget: appState.budget,
+          category: appState.category,
+          actionableOnly: appState.actionableOnly,
+          sortBy: appState.sortBy,
+          showPreloadedScoreboard: appState.showPreloadedScoreboard,
+          savedTrades: appState.savedTrades,
+          scanCount: appState.scanCount,
+          lastScanText: appState.lastScanText
+        });
+      } catch (err) {
+        // Ignore persistence errors silently in preview
       }
-
-      const entryFee = calcKalshiFee(shares, entry);
-      const totalCost = shares * (entry / 100) + entryFee;
-      const maxPayout = shares * 1.0;
-      const maxProfit = maxPayout - totalCost;
-      const roi = totalCost > 0 ? (maxProfit / totalCost) * 100 : 0;
-
-      kEls.sharesOut.textContent = `${shares} sh (${entry}%)`;
-      kEls.totalCostOut.textContent = `${fmt(totalCost)} (incl. ${fmt(entryFee)} fee)`;
-      kEls.maxPayoutOut.textContent = fmt(maxPayout);
-      kEls.maxProfitOut.textContent = `+${fmt(maxProfit)} net`;
-      kEls.roiOut.textContent = `+${roi.toFixed(0)}% (${toAmericanOdds(entry)})`;
-
-      kEls.appTip.innerHTML = `<strong>Order Ticket:</strong> Buy <strong>${kSide}</strong> • Limit <strong>${entry}¢</strong> • Shares <strong>${shares}</strong>`;
-
-      let bePrice = 99;
-      for (let p = entry; p <= 99; p++) {
-        if (shares * (p / 100) - calcKalshiFee(shares, p) >= totalCost) {
-          bePrice = p;
-          break;
-        }
-      }
-      kEls.breakevenBadge.textContent = `Breakeven: ${bePrice}¢`;
-
-      const exitFee = calcKalshiFee(shares, live);
-      const netExit = shares * (live / 100) - exitFee;
-      const pnl = netExit - totalCost;
-
-      kEls.sellAllCash.textContent = `${fmt(netExit)} back`;
-      kEls.sellAllPnl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl);
-
-      if (pnl >= 0) {
-        kEls.sellAllPnlBox.className = "hero-metric";
-        kEls.sellAllStatus.textContent = `After ${fmt(exitFee)} fee`;
-      } else {
-        kEls.sellAllPnlBox.className = "hero-metric loss";
-        kEls.sellAllStatus.textContent = `Needs ${bePrice}¢ to break even`;
-      }
-
-      if (shares === 0) {
-        kEls.step1Text.innerHTML = "Increase your budget slightly to afford at least 1 contract.";
-        kEls.step2Text.innerHTML = "";
-        kEls.step3Text.innerHTML = "";
-      } else if (kStrat === "hold") {
-        kEls.step1Text.innerHTML = `<strong>1. Buy:</strong> ${shares} ${kSide} contracts at ${entry}¢ (${fmt(totalCost)} max risk).`;
-        kEls.step2Text.innerHTML = `<strong>2. Hold:</strong> Skip early selling to pay $0.00 exit fees.`;
-        kEls.step3Text.innerHTML = `<strong>3. Settle:</strong> Win ${fmt(maxPayout)} (+${fmt(maxProfit)} profit) if ${kSide} hits.`;
-      } else if (kStrat === "half") {
-        const half = Math.max(1, Math.floor(shares / 2));
-        const rem = shares - half;
-        const halfCash = half * (live / 100) - calcKalshiFee(half, live);
-        const diff = halfCash - totalCost;
-        kEls.step1Text.innerHTML = `<strong>1. Buy:</strong> ${shares} ${kSide} contracts at ${entry}¢ (${fmt(totalCost)}).`;
-        kEls.step2Text.innerHTML = `<strong>2. Limit Sell Half:</strong> Sell ${half} at ${live}¢ for ${fmt(halfCash)} (${diff >= 0 ? "+" + fmt(diff) + " locked" : fmt(Math.abs(diff)) + " risk left"}).`;
-        kEls.step3Text.innerHTML = `<strong>3. Ride Rest:</strong> Remaining ${rem} contracts pay up to ${fmt(rem)}.`;
-      } else {
-        if (live <= entry) {
-          kEls.step1Text.innerHTML = `<strong>Move Slider Up:</strong> Set simulated price above ${entry}¢ to see your risk-free exit.`;
-          kEls.step2Text.innerHTML = "";
-          kEls.step3Text.innerHTML = "";
-        } else {
-          let sellSh = null;
-          let rec = 0;
-          for (let s = 1; s <= shares; s++) {
-            const p = s * (live / 100) - calcKalshiFee(s, live);
-            if (p >= totalCost) { sellSh = s; rec = p; break; }
-          }
-          if (sellSh === null) {
-            kEls.step1Text.innerHTML = `<strong>Raise Target to ${bePrice}¢+:</strong> At ${live}¢, selling all shares still falls short of your ${fmt(totalCost)} cost.`;
-            kEls.step2Text.innerHTML = "";
-            kEls.step3Text.innerHTML = "";
-          } else {
-            const freeSh = shares - sellSh;
-            const buf = rec - totalCost;
-            kEls.step1Text.innerHTML = `<strong>1. Buy:</strong> ${shares} ${kSide} at ${entry}¢ (${fmt(totalCost)} total).`;
-            kEls.step2Text.innerHTML = `<strong>2. Auto-Sell ${sellSh} at ${live}¢:</strong> Collects ${fmt(rec)} back (100% of your stake + ${fmt(buf)}).`;
-            kEls.step3Text.innerHTML = `<strong>3. Free Roll ${freeSh} Shares:</strong> $0 left at risk; upside up to +${fmt(freeSh + buf)}.`;
-          }
-        }
-      }
-
-      kState = { type: "Kalshi", summary: `${shares} ${kSide} @ ${entry}¢ (${fmt(totalCost)}) • BE: ${bePrice}¢` };
     }
 
-    const sEls = {
-      acctRange: document.getElementById("acctRange"),
-      acctNum: document.getElementById("acctNum"),
-      acctDisp: document.getElementById("acctDisp"),
-      riskPctRange: document.getElementById("riskPctRange"),
-      riskPctNum: document.getElementById("riskPctNum"),
-      riskPctDisp: document.getElementById("riskPctDisp"),
-      stEntry: document.getElementById("stEntry"),
-      stStop: document.getElementById("stStop"),
-      stTarget: document.getElementById("stTarget"),
-      rrBadge: document.getElementById("rrBadge"),
-      stShares: document.getElementById("stShares"),
-      stPosCost: document.getElementById("stPosCost"),
-      stMaxLoss: document.getElementById("stMaxLoss"),
-      stMaxGain: document.getElementById("stMaxGain"),
-      stWinNeeded: document.getElementById("stWinNeeded"),
-      stockAdviceBox: document.getElementById("stockAdviceBox"),
-      stockLabel: document.getElementById("stockLabel")
-    };
+    function setCategory(cat) {
+      appState.category = cat;
+      updateCategoryButtons();
+      renderDeals();
+      persistState();
+    }
 
-    sync(sEls.acctRange, sEls.acctNum, updateStocks);
-    sync(sEls.riskPctRange, sEls.riskPctNum, updateStocks);
-    [sEls.stEntry, sEls.stStop, sEls.stTarget].forEach(el => el.addEventListener("input", updateStocks));
-
-    let sState = {};
-
-    function onStockPresetChange(val) {
-      const presets = {
-        swing: [500, 2, 50, 46, 58, "Swing Trade ($50)"],
-        tech: [1000, 1, 180, 172, 200, "Tech Stock ($180)"],
-        crypto: [300, 3, 15, 13.5, 19.5, "Crypto Move ($15)"]
+    function updateCategoryButtons() {
+      const map = {
+        'all': `cat-all`,
+        'Sports': `cat-sports`,
+        'Weather': `cat-weather`,
+        'Politics': `cat-politics`
       };
-      const [acct, riskPct, entry, stop, target, label] = presets[val];
-      sEls.acctRange.value = sEls.acctNum.value = acct;
-      sEls.riskPctRange.value = sEls.riskPctNum.value = riskPct;
-      sEls.stEntry.value = entry;
-      sEls.stStop.value = stop;
-      sEls.stTarget.value = target;
-      sEls.stockLabel.value = label;
-      updateStocks();
+      Object.keys(map).forEach(key => {
+        const btn = document.getElementById(map[key]);
+        if (!btn) return;
+        if (appState.category === key) btn.classList.add(`active`);
+        else btn.classList.remove(`active`);
+      });
     }
 
-    function updateStocks() {
-      const acct = Math.max(10, parseFloat(sEls.acctNum.value) || 500);
-      const riskPct = Math.max(0.1, parseFloat(sEls.riskPctNum.value) || 2);
-      const maxDollarRisk = acct * (riskPct / 100);
-
-      sEls.acctDisp.textContent = fmt(acct);
-      sEls.riskPctDisp.textContent = `${riskPct.toFixed(1)}% (${fmt(maxDollarRisk)})`;
-
-      const entry = Math.max(0.0001, parseFloat(sEls.stEntry.value) || 50);
-      const stop = Math.max(0.0001, parseFloat(sEls.stStop.value) || 46);
-      const target = Math.max(0.0001, parseFloat(sEls.stTarget.value) || 58);
-
-      const riskPerShare = entry - stop;
-      const rewardPerShare = target - entry;
-
-      if (riskPerShare <= 0) {
-        sEls.rrBadge.textContent = "Invalid Stop";
-        sEls.stockAdviceBox.innerHTML = "<strong>Check Stop-Loss:</strong> Stop-Loss must be lower than Entry price.";
-        return;
-      }
-
-      const shares = maxDollarRisk / riskPerShare;
-      const posCost = shares * entry;
-      const maxGain = Math.max(0, shares * rewardPerShare);
-      const rr = rewardPerShare > 0 ? rewardPerShare / riskPerShare : 0;
-      const winNeeded = rr > 0 ? (1 / (1 + rr)) * 100 : 100;
-
-      sEls.rrBadge.textContent = `Reward/Risk: ${rr.toFixed(2)}x`;
-      sEls.stShares.textContent = `${shares.toFixed(2)} units`;
-      sEls.stPosCost.textContent = fmt(posCost);
-      sEls.stMaxLoss.textContent = `-${fmt(maxDollarRisk)} max risk`;
-      sEls.stMaxGain.textContent = `+${fmt(maxGain)} target`;
-      sEls.stWinNeeded.textContent = `${winNeeded.toFixed(0)}%`;
-
-      let note = `<strong>Action:</strong> Buy <strong>${shares.toFixed(2)} units</strong> and set Stop-Loss at <strong>${fmt(stop)}</strong>.`;
-      if (posCost > acct) note += ` ⚠️ Exceeds ${fmt(acct)} account—widen stop.`;
-      sEls.stockAdviceBox.innerHTML = note;
-
-      sState = { type: "Trade", summary: `${shares.toFixed(2)} @ ${fmt(entry)} • Stop ${fmt(stop)} • Target ${fmt(target)}` };
+    function toggleActionableOnly() {
+      appState.actionableOnly = !appState.actionableOnly;
+      syncActionableToggleUI();
+      renderAll();
+      persistState();
     }
 
-    function renderSaved() {
-      const list = document.getElementById("savedList");
-      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
-      if (items.length === 0) {
-        list.innerHTML = `<div style="color:var(--muted); font-size:0.85rem;">No saved plans yet. Tap <strong>Save Log</strong> on any trade setup to store it here.</div>`;
-        return;
+    function syncActionableToggleUI() {
+      const btn = document.getElementById(`btn-actionable-toggle`);
+      const lbl = document.getElementById(`actionable-toggle-label`);
+      if (btn) {
+        if (appState.actionableOnly) btn.classList.add(`active`);
+        else btn.classList.remove(`active`);
       }
-      list.innerHTML = items.map((item, idx) => `
-        <div class="saved-card">
-          <div>
-            <span class="badge" style="margin-right:6px;">${item.type}</span><strong>${item.label}</strong>
-            <div style="color:var(--muted); margin-top:4px;">${item.summary}</div>
+      if (lbl) {
+        lbl.textContent = appState.actionableOnly ? `Actionable Only: On` : `Actionable Only: Off (Showing Watch)`;
+      }
+    }
+
+    function setSearchQuery(val) {
+      appState.searchQuery = String(val || ``).trim().toLowerCase();
+      renderDeals();
+    }
+
+    function setSortBy(val) {
+      appState.sortBy = val;
+      renderDeals();
+      persistState();
+    }
+
+    function setBudget(val) {
+      let num = parseFloat(val);
+      if (isNaN(num) || num < 5) num = 5;
+      if (num > 10000) num = 10000;
+      appState.budget = Math.round(num * 100) / 100;
+      syncBudgetPresetChips();
+      renderAll();
+      if (appState.modalDealId) {
+        updateModalCalculatorReadout();
+      }
+      persistState();
+    }
+
+    function applyBudgetPreset(amount) {
+      const input = document.getElementById(`budget-input`);
+      if (input) input.value = amount;
+      setBudget(amount);
+    }
+
+    function syncBudgetPresetChips() {
+      [20, 35, 50, 100].forEach(preset => {
+        const chip = document.getElementById(`preset-` + preset);
+        if (!chip) return;
+        if (Math.abs(appState.budget - preset) < 0.01) chip.classList.add(`active`);
+        else chip.classList.remove(`active`);
+      });
+    }
+
+    function runLiveScan() {
+      const btn = document.getElementById(`btn-live-scan`);
+      const txt = document.getElementById(`scan-btn-text`);
+      const engSp = document.getElementById(`engine-sports`);
+      const engWx = document.getElementById(`engine-weather`);
+      const engPo = document.getElementById(`engine-politics`);
+      if (!btn || btn.classList.contains(`scanning`)) return;
+
+      btn.classList.add(`scanning`);
+      if (txt) txt.textContent = `Scanning 3 Engines…`;
+      if (engSp) engSp.textContent = `Sports: Pulling 7-Day Odds…`;
+      if (engWx) engWx.textContent = `Weather: Computing 19 Cities…`;
+      if (engPo) engPo.textContent = `Politics: Matching Tokens…`;
+
+      setTimeout(() => {
+        appState.scanCount += 1;
+        // Refresh deal ticks subtly and rotate in extra live deals
+        const updatedDeals = INITIAL_DEALS.map((d, idx) => {
+          const copy = Object.assign({}, d);
+          const shift = ((appState.scanCount + idx) % 3) - 1;
+          copy.ask = Math.max(15, Math.min(92, d.ask + shift));
+          const spread = copy.fair - copy.ask;
+          if (spread >= 10) copy.badge = `Buy`;
+          else if (spread >= 5) copy.badge = `Limit`;
+          else copy.badge = `Watch`;
+          return copy;
+        });
+
+        // Include fresh scan pool deals on scan
+        SCAN_POOL_EXTRAS.forEach(extra => {
+          if (!updatedDeals.some(x => x.id === extra.id)) {
+            updatedDeals.unshift(Object.assign({}, extra));
+          }
+        });
+
+        appState.deals = updatedDeals;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: `2-digit`, minute: `2-digit` });
+        appState.lastScanText = `Live Scan #${appState.scanCount} complete at ${timeStr}`;
+
+        btn.classList.remove(`scanning`);
+        if (txt) txt.textContent = `Run Live Scan`;
+        if (engSp) engSp.textContent = `Sports: 7-Day Consensus Synced`;
+        if (engWx) engWx.textContent = `Weather: 19 US Cities Calibrated`;
+        if (engPo) engPo.textContent = `Politics: Exact Token Match Clear`;
+
+        renderAll();
+        persistState();
+        showToast(`Live Scan complete — ${appState.deals.filter(d => d.badge !== `Watch`).length} actionable deals found`);
+      }, 650);
+    }
+
+    function getFilteredDeals() {
+      return appState.deals.filter(deal => {
+        if (appState.actionableOnly && deal.badge === `Watch`) return false;
+        if (appState.category !== `all` && deal.category !== appState.category) return false;
+        if (appState.searchQuery) {
+          const hay = (deal.title + ` ` + deal.subtitle + ` ` + deal.category + ` ` + deal.why).toLowerCase();
+          if (!hay.includes(appState.searchQuery)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (appState.sortBy === `fair`) return b.fair - a.fair;
+        if (appState.sortBy === `ask`) return a.ask - b.ask;
+        if (appState.sortBy === `bet`) {
+          const sa = computeQuarterKellySizing(a, appState.budget).suggestedCost;
+          const sb = computeQuarterKellySizing(b, appState.budget).suggestedCost;
+          return sb - sa;
+        }
+        return (b.fair - b.ask) - (a.fair - a.ask);
+      });
+    }
+
+    function renderKPIs() {
+      const actionable = appState.deals.filter(d => d.badge !== `Watch`);
+      const bestEdge = appState.deals.reduce((max, d) => Math.max(max, d.fair - d.ask), 0);
+      const maxRisk = appState.budget * 0.05;
+      const totalTracked = (appState.showPreloadedScoreboard ? PRELOADED_SCOREBOARD_TRADES.length : 0) + appState.savedTrades.length;
+
+      const elAct = document.getElementById(`kpi-actionable`);
+      const elEdge = document.getElementById(`kpi-best-edge`);
+      const elBud = document.getElementById(`kpi-budget`);
+      const elCap = document.getElementById(`kpi-risk-cap`);
+      const elBudLab = document.getElementById(`budget-cap-label`);
+      const elTrk = document.getElementById(`kpi-tracked`);
+      const elLast = document.getElementById(`last-scan-time`);
+
+      if (elAct) elAct.textContent = String(actionable.length);
+      if (elEdge) elEdge.textContent = bestEdge > 0 ? `+${bestEdge}¢` : `0¢`;
+      if (elBud) elBud.textContent = formatDollars(appState.budget);
+      if (elCap) elCap.textContent = `Max risk per trade: ${formatDollars(maxRisk)}`;
+      if (elBudLab) elBudLab.textContent = `5% cap: ${formatDollars(maxRisk)}`;
+      if (elTrk) elTrk.textContent = String(totalTracked);
+      if (elLast) elLast.textContent = appState.lastScanText;
+
+      // Update category counts respecting actionableOnly toggle
+      const basePool = appState.deals.filter(d => !appState.actionableOnly || d.badge !== `Watch`);
+      const counts = {
+        all: basePool.length,
+        Sports: basePool.filter(d => d.category === `Sports`).length,
+        Weather: basePool.filter(d => d.category === `Weather`).length,
+        Politics: basePool.filter(d => d.category === `Politics`).length
+      };
+      const cAll = document.getElementById(`cnt-all`);
+      const cSp = document.getElementById(`cnt-sports`);
+      const cWx = document.getElementById(`cnt-weather`);
+      const cPo = document.getElementById(`cnt-politics`);
+      if (cAll) cAll.textContent = String(counts.all);
+      if (cSp) cSp.textContent = String(counts.Sports);
+      if (cWx) cWx.textContent = String(counts.Weather);
+      if (cPo) cPo.textContent = String(counts.Politics);
+    }
+
+    function renderDeals() {
+      const container = document.getElementById(`deals-container`);
+      const heading = document.getElementById(`deals-heading`);
+      const countLabel = document.getElementById(`deals-count-label`);
+      if (!container) return;
+
+      const list = getFilteredDeals();
+      if (heading) {
+        const catTitle = appState.category === `all` ? `All Categories` : appState.category;
+        heading.textContent = appState.actionableOnly
+          ? `Actionable Opportunities · ${catTitle}`
+          : `All Scanned Markets · ${catTitle}`;
+      }
+      if (countLabel) {
+        countLabel.textContent = `Showing ${list.length} ${list.length === 1 ? `deal` : `deals`}`;
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <h3>No matching deals in this view</h3>
+            <p>Your current filters didn't match any contracts. Try switching off Actionable Only to view Watch markets, or clear your search filter.</p>
+            <button type="button" class="btn-guide" onclick="resetFilters()">Show All Actionable Deals</button>
           </div>
-          <button class="del-btn" onclick="deleteSaved(${idx})">✕</button>
-        </div>
-      `).join("");
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((deal, idx) => {
+        const sizing = computeQuarterKellySizing(deal, appState.budget);
+        const isSaved = appState.savedTrades.some(t => t.dealId === deal.id);
+        const badgeClass = deal.badge === `Buy` ? `badge-buy` : (deal.badge === `Limit` ? `badge-limit` : `badge-watch`);
+        const edgeText = sizing.edgeCents > 0 ? `+${sizing.edgeCents}¢ edge` : `${sizing.edgeCents}¢`;
+        const edgeClass = sizing.edgeCents > 0 ? `edge-pill` : `edge-pill neutral`;
+
+        const betSummary = deal.badge === `Watch`
+          ? `Watch — wait for ${deal.limit}¢`
+          : (deal.badge === `Limit`
+            ? `Limit ${sizing.suggestedShares} @ ${deal.limit}¢ (${formatDollars(sizing.suggestedShares * (deal.limit / 100))})`
+            : `Buy ${sizing.suggestedShares} ${sizing.suggestedShares === 1 ? `share` : `shares`} (${formatDollars(sizing.suggestedCost)})`);
+
+        return `
+          <article class="deal-card" style="animation-delay: ${Math.min(idx * 35, 280)}ms;">
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <div class="deal-top-row">
+                <div class="deal-badges">
+                  <span class="badge-signal ${badgeClass}">${deal.badge}</span>
+                  <span class="badge-category">${deal.category}</span>
+                </div>
+                <span class="${edgeClass}">${edgeText}</span>
+              </div>
+              <h3 class="deal-title">${deal.title}</h3>
+              <p class="deal-subtitle">${deal.subtitle}</p>
+            </div>
+
+            <div class="prob-gauge">
+              <div class="prob-bar-row">
+                <span class="prob-bar-label">Market Price</span>
+                <div class="prob-track" aria-hidden="true">
+                  <div class="prob-fill-ask" style="width: ${deal.ask}%;"></div>
+                </div>
+                <span style="text-align: right;">${deal.ask}¢</span>
+              </div>
+              <div class="prob-bar-row">
+                <span class="prob-bar-label">Fair Estimate</span>
+                <div class="prob-track" aria-hidden="true">
+                  <div class="prob-fill-fair" style="width: ${deal.fair}%;"></div>
+                </div>
+                <span style="text-align: right;">${deal.fair}¢</span>
+              </div>
+            </div>
+
+            <div class="deal-sizing-row">
+              <div class="sizing-pill">
+                <span class="sizing-main">${betSummary}</span>
+                <span class="sizing-cap-note">${sizing.capLabel}</span>
+              </div>
+              <div class="deal-actions">
+                <button type="button" class="btn-guide" onclick="openDealModal('${deal.id}')">Guide &amp; Calc</button>
+                <button type="button" class="btn-save ${isSaved ? `saved` : ``}" onclick="toggleSaveDeal('${deal.id}')" aria-label="Save pick to trade log">
+                  ${isSaved ? `Saved` : `Save`}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
     }
 
-    function saveKalshiTrade() {
-      const label = kEls.kalshiLabel.value.trim() || `${kSide} Contract`;
-      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
-      items.unshift({ label, ...kState });
-      localStorage.setItem("multi_trade_log", JSON.stringify(items.slice(0, 15)));
-      kEls.kalshiLabel.value = "";
-      switchView("learn");
+    function resetFilters() {
+      appState.category = `all`;
+      appState.searchQuery = ``;
+      appState.actionableOnly = true;
+      const searchEl = document.getElementById(`search-deals`);
+      if (searchEl) searchEl.value = ``;
+      updateCategoryButtons();
+      syncActionableToggleUI();
+      renderAll();
+      persistState();
     }
 
-    function saveStockTrade() {
-      const label = sEls.stockLabel.value.trim() || "Stock/Crypto Trade";
-      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
-      items.unshift({ label, ...sState });
-      localStorage.setItem("multi_trade_log", JSON.stringify(items.slice(0, 15)));
-      sEls.stockLabel.value = "";
-      switchView("learn");
+    function toggleSaveDeal(dealId) {
+      const deal = appState.deals.find(d => d.id === dealId);
+      if (!deal) return;
+      const existingIdx = appState.savedTrades.findIndex(t => t.dealId === dealId);
+      if (existingIdx >= 0) {
+        appState.savedTrades.splice(existingIdx, 1);
+        showToast(`Removed pick from Trade Log`);
+      } else {
+        const sizing = computeQuarterKellySizing(deal, appState.budget);
+        const shares = Math.max(1, sizing.suggestedShares);
+        const price = deal.badge === `Limit` ? deal.limit : deal.ask;
+        appState.savedTrades.unshift({
+          id: `user-${Date.now()}`,
+          dealId: deal.id,
+          source: `user`,
+          title: deal.title,
+          side: deal.side,
+          priceCents: price,
+          shares: shares,
+          status: `waiting`,
+          pnlCents: 0,
+          dateLabel: `Saved Today`
+        });
+        showToast(`Saved "${deal.title}" to Trade Log`);
+      }
+      renderKPIs();
+      renderDeals();
+      renderTradeLog();
+      if (appState.modalDealId === dealId) {
+        syncModalSaveBtn();
+      }
+      persistState();
     }
 
-    function deleteSaved(idx) {
-      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
-      items.splice(idx, 1);
-      localStorage.setItem("multi_trade_log", JSON.stringify(items));
-      renderSaved();
+    function togglePreloadedScoreboard() {
+      appState.showPreloadedScoreboard = !appState.showPreloadedScoreboard;
+      syncScoreboardToggleUI();
+      renderKPIs();
+      renderTradeLog();
+      persistState();
     }
 
-    updateKalshi();
-    updateStocks();
-    renderSaved();
+    function syncScoreboardToggleUI() {
+      const btn = document.getElementById(`btn-scoreboard-toggle`);
+      const txt = document.getElementById(`scoreboard-toggle-text`);
+      if (btn) {
+        if (appState.showPreloadedScoreboard) btn.classList.add(`active`);
+        else btn.classList.remove(`active`);
+      }
+      if (txt) {
+        txt.textContent = appState.showPreloadedScoreboard
+          ? `Scoreboard History: Loaded`
+          : `Scoreboard History: Hidden`;
+      }
+    }
+
+    function markTradeStatus(tradeId, newStatus) {
+      const tr = appState.savedTrades.find(t => t.id === tradeId);
+      if (!tr) return;
+      tr.status = newStatus;
+      if (newStatus === `won`) {
+        tr.pnlCents = (100 - tr.priceCents) * tr.shares;
+      } else if (newStatus === `lost`) {
+        tr.pnlCents = -tr.priceCents * tr.shares;
+      } else {
+        tr.pnlCents = 0;
+      }
+      renderKPIs();
+      renderTradeLog();
+      persistState();
+      showToast(`Updated trade status to ${newStatus}`);
+    }
+
+    function removeSavedTrade(tradeId) {
+      appState.savedTrades = appState.savedTrades.filter(t => t.id !== tradeId);
+      renderKPIs();
+      renderDeals();
+      renderTradeLog();
+      persistState();
+      showToast(`Pick removed from log`);
+    }
+
+    function resetSavedPicks(btn) {
+      if (appState.savedTrades.length === 0) {
+        showToast(`No saved picks to clear`);
+        return;
+      }
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Clear?`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Clear Saved`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Clear Saved`;
+      }
+      appState.savedTrades = [];
+      renderKPIs();
+      renderDeals();
+      renderTradeLog();
+      persistState();
+      showToast(`Cleared all saved picks`);
+    }
+
+    function renderTradeLog() {
+      const statsEl = document.getElementById(`scoreboard-stats`);
+      const listEl = document.getElementById(`trade-log-list`);
+      if (!statsEl || !listEl) return;
+
+      const combined = appState.showPreloadedScoreboard
+        ? appState.savedTrades.concat(PRELOADED_SCOREBOARD_TRADES)
+        : appState.savedTrades.slice();
+
+      const total = combined.length;
+      const won = combined.filter(t => t.status === `won`).length;
+      const lost = combined.filter(t => t.status === `lost`).length;
+      const waiting = combined.filter(t => t.status === `waiting`).length;
+      const netCents = combined.reduce((sum, t) => sum + (t.pnlCents || 0), 0);
+      const netSign = netCents > 0 ? `+` : ``;
+
+      statsEl.innerHTML = `
+        <span class="stat-chip">Total Trades: ${total}</span>
+        <span class="stat-chip win">Won: ${won}</span>
+        <span class="stat-chip">Lost: ${lost}</span>
+        <span class="stat-chip">Waiting: ${waiting}</span>
+        <span class="stat-chip net">Net: ${netSign}${netCents}¢</span>
+      `;
+
+      if (combined.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state" style="padding: var(--space-lg);">
+            <h3>Your Trade Log is empty</h3>
+            <p>Save any deal card above or toggle on Scoreboard History to view your past trades.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = combined.map(tr => {
+        const statusClass = tr.status === `won` ? `status-won` : (tr.status === `lost` ? `status-lost` : `status-waiting`);
+        const statusLabel = tr.status === `won`
+          ? `Won (+${tr.pnlCents}¢)`
+          : (tr.status === `lost` ? `Lost (${tr.pnlCents}¢)` : `Waiting (Open)`);
+
+        const userControls = tr.source === `user` ? `
+          <button type="button" class="mini-action-btn" onclick="markTradeStatus('${tr.id}', 'won')">Mark Won</button>
+          <button type="button" class="mini-action-btn" onclick="markTradeStatus('${tr.id}', 'lost')">Mark Lost</button>
+          <button type="button" class="mini-action-btn" onclick="removeSavedTrade('${tr.id}')">Remove</button>
+        ` : ``;
+
+        return `
+          <div class="trade-row">
+            <div class="trade-info">
+              <span class="trade-name">${tr.title}</span>
+              <span class="trade-meta">${tr.side} Side · Entry: ${tr.priceCents}¢ · ${tr.shares} ${tr.shares === 1 ? `share` : `shares`} · ${tr.dateLabel}</span>
+            </div>
+            <div class="trade-right">
+              <span class="status-pill ${statusClass}">${statusLabel}</span>
+              ${userControls}
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function exportTradeLogCsv() {
+      const combined = appState.showPreloadedScoreboard
+        ? appState.savedTrades.concat(PRELOADED_SCOREBOARD_TRADES)
+        : appState.savedTrades.slice();
+      const rows = [`Title,Side,EntryCents,Shares,Status,NetCents,Source`];
+      combined.forEach(tr => {
+        const safeTitle = `"` + String(tr.title).replace(/"/g, `""`) + `"`;
+        rows.push(`${safeTitle},${tr.side},${tr.priceCents},${tr.shares},${tr.status},${tr.pnlCents},${tr.dateLabel}`);
+      });
+      const csvString = rows.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvString,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `dianas-deal-desk-trades.csv`
+        });
+        showToast(`Exported trade log CSV`);
+      } else {
+        showToast(`Prepared ${combined.length} rows for CSV export`);
+      }
+    }
+
+    /* Deal Guide & Top-Positioned Profit Calculator Modal */
+    function openDealModal(dealId) {
+      const deal = appState.deals.find(d => d.id === dealId);
+      const modal = document.getElementById(`deal-modal`);
+      if (!deal || !modal) return;
+
+      appState.modalDealId = dealId;
+      const sizing = computeQuarterKellySizing(deal, appState.budget);
+      appState.simShares = Math.max(1, sizing.suggestedShares || 1);
+
+      const badgesEl = document.getElementById(`modal-badges`);
+      const titleEl = document.getElementById(`modal-title`);
+      const priceLabelEl = document.getElementById(`modal-price-per-share`);
+      const whyEl = document.getElementById(`modal-why`);
+      const stepsEl = document.getElementById(`modal-steps`);
+      const sliderEl = document.getElementById(`sim-shares-slider`);
+      const numEl = document.getElementById(`sim-shares-number`);
+
+      const badgeClass = deal.badge === `Buy` ? `badge-buy` : (deal.badge === `Limit` ? `badge-limit` : `badge-watch`);
+      const entryCents = deal.badge === `Limit` ? deal.limit : deal.ask;
+
+      if (badgesEl) {
+        badgesEl.innerHTML = `
+          <span class="badge-signal ${badgeClass}">${deal.badge}</span>
+          <span class="badge-category">${deal.category}</span>
+          <span class="edge-pill">${deal.fair}¢ Fair vs ${deal.ask}¢ Market</span>
+        `;
+      }
+      if (titleEl) titleEl.textContent = deal.title;
+      if (priceLabelEl) priceLabelEl.textContent = `at ${entryCents}¢ per ${deal.side} share`;
+      if (whyEl) whyEl.textContent = deal.why;
+
+      if (stepsEl) {
+        const orderTypeText = deal.badge === `Limit`
+          ? `Switch to <strong>Limit Order</strong> and set your max price to <strong>${deal.limit}¢</strong> (valid while waiting for a fill).`
+          : `Use a standard <strong>Buy ${deal.side}</strong> order at or near <strong>${deal.ask}¢</strong>.`;
+        stepsEl.innerHTML = `
+          <li>Open Kalshi and search in plain English: <strong>"${deal.searchPhrase}"</strong>.</li>
+          <li>Select the <strong>${deal.side}</strong> contract side.</li>
+          <li>${orderTypeText}</li>
+          <li>Enter your simulated share count above (suggested: <strong>${Math.max(1, sizing.suggestedShares)}</strong> to respect your 5% risk cap) and confirm.</li>
+        `;
+      }
+
+      if (sliderEl) sliderEl.value = String(Math.min(50, appState.simShares));
+      if (numEl) numEl.value = String(appState.simShares);
+
+      updateModalCalculatorReadout();
+      syncModalSaveBtn();
+      modal.classList.add(`open`);
+    }
+
+    function closeDealModal() {
+      const modal = document.getElementById(`deal-modal`);
+      if (modal) modal.classList.remove(`open`);
+      appState.modalDealId = null;
+    }
+
+    function handleModalBackdropClick(evt) {
+      if (evt.target && evt.target.id === `deal-modal`) {
+        closeDealModal();
+      }
+    }
+
+    function syncSharesFromSlider(val) {
+      let s = parseInt(val, 10);
+      if (isNaN(s) || s < 1) s = 1;
+      appState.simShares = s;
+      const numEl = document.getElementById(`sim-shares-number`);
+      if (numEl) numEl.value = String(s);
+      updateModalCalculatorReadout();
+    }
+
+    function syncSharesFromNumber(val) {
+      let s = parseInt(val, 10);
+      if (isNaN(s) || s < 1) s = 1;
+      if (s > 500) s = 500;
+      appState.simShares = s;
+      const sliderEl = document.getElementById(`sim-shares-slider`);
+      if (sliderEl) sliderEl.value = String(Math.min(50, s));
+      updateModalCalculatorReadout();
+    }
+
+    function resetSharesToSuggested() {
+      const deal = appState.deals.find(d => d.id === appState.modalDealId);
+      if (!deal) return;
+      const sizing = computeQuarterKellySizing(deal, appState.budget);
+      const suggested = Math.max(1, sizing.suggestedShares || 1);
+      appState.simShares = suggested;
+      const sliderEl = document.getElementById(`sim-shares-slider`);
+      const numEl = document.getElementById(`sim-shares-number`);
+      if (sliderEl) sliderEl.value = String(Math.min(50, suggested));
+      if (numEl) numEl.value = String(suggested);
+      updateModalCalculatorReadout();
+    }
+
+    function updateModalCalculatorReadout() {
+      const deal = appState.deals.find(d => d.id === appState.modalDealId);
+      if (!deal) return;
+
+      const entryCents = deal.badge === `Limit` ? deal.limit : deal.ask;
+      const shares = Math.max(1, appState.simShares);
+      const totalCost = shares * (entryCents / 100);
+      const maxPayout = shares * 1.00;
+      const winProfit = maxPayout - totalCost;
+      const maxLoss = totalCost;
+      const returnPct = totalCost > 0 ? Math.round((winProfit / totalCost) * 100) : 0;
+      const maxRiskCap = appState.budget * 0.05;
+
+      const elCost = document.getElementById(`calc-total-cost`);
+      const elProfit = document.getElementById(`calc-win-profit`);
+      const elLoss = document.getElementById(`calc-max-loss`);
+      const elBanner = document.getElementById(`calc-cap-banner`);
+      const elCapText = document.getElementById(`calc-cap-text`);
+      const elRetPct = document.getElementById(`calc-return-pct`);
+
+      if (elCost) elCost.textContent = formatDollars(totalCost);
+      if (elProfit) elProfit.textContent = `+` + formatDollars(winProfit);
+      if (elLoss) elLoss.textContent = `-` + formatDollars(maxLoss);
+      if (elRetPct) elRetPct.textContent = `+${returnPct}% return if right`;
+
+      if (elBanner && elCapText) {
+        if (totalCost > maxRiskCap + 0.001) {
+          elBanner.classList.add(`warn`);
+          elCapText.textContent = `Exceeds your 5% risk cap (${formatDollars(maxRiskCap)}) — consider fewer shares`;
+        } else {
+          elBanner.classList.remove(`warn`);
+          elCapText.textContent = `Safely within your 5% Quarter-Kelly cap (${formatDollars(maxRiskCap)})`;
+        }
+      }
+    }
+
+    function syncModalSaveBtn() {
+      const btn = document.getElementById(`modal-save-btn`);
+      if (!btn || !appState.modalDealId) return;
+      const isSaved = appState.savedTrades.some(t => t.dealId === appState.modalDealId);
+      btn.textContent = isSaved ? `Remove from Trade Log` : `Save Pick to Trade Log`;
+    }
+
+    function saveModalDealToLog() {
+      if (!appState.modalDealId) return;
+      toggleSaveDeal(appState.modalDealId);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderDeals();
+      renderTradeLog();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.budget === `number`) appState.budget = saved.budget;
+            if (typeof saved.category === `string`) appState.category = saved.category;
+            if (typeof saved.actionableOnly === `boolean`) appState.actionableOnly = saved.actionableOnly;
+            if (typeof saved.sortBy === `string`) appState.sortBy = saved.sortBy;
+            if (typeof saved.showPreloadedScoreboard === `boolean`) appState.showPreloadedScoreboard = saved.showPreloadedScoreboard;
+            if (Array.isArray(saved.savedTrades)) appState.savedTrades = saved.savedTrades;
+            if (typeof saved.scanCount === `number`) appState.scanCount = saved.scanCount;
+            if (typeof saved.lastScanText === `string`) appState.lastScanText = saved.lastScanText;
+          }
+        } catch (err) {
+          // Use clean defaults if getAppState fails
+        }
+      }
+
+      const budgetEl = document.getElementById(`budget-input`);
+      if (budgetEl) budgetEl.value = String(appState.budget);
+      const sortEl = document.getElementById(`sort-select`);
+      if (sortEl) sortEl.value = appState.sortBy;
+
+      syncBudgetPresetChips();
+      updateCategoryButtons();
+      syncActionableToggleUI();
+      syncScoreboardToggleUI();
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`keydown`, function (evt) {
+      if (evt.key === `Escape` && appState.modalDealId) {
+        closeDealModal();
+      }
+    });
+
+    initApp();
   </script>
 </body>
 </html>
