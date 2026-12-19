@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Trade & Kalshi Beginner Hub</title>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --card: #151a21;
+      --card-alt: #10141a;
+      --border: #262e3a;
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --accent: #00d285;
+      --accent-dim: rgba(0, 210, 133, 0.14);
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.16);
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.15);
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 48px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header h1 { font-size: 1.3rem; margin: 0 0 3px; }
+    header p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+    .main-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #051b11;
+    }
+
+    .view-section { display: none; flex-direction: column; gap: 14px; }
+    .view-section.active { display: flex; }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .preset-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .preset-btn:active { border-color: var(--accent); color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: #0b0e11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .toggle-btn.active { background: var(--accent); color: #051b11; }
+    .toggle-btn.no-side.active { background: #f87171; color: #1f0707; }
+
+    .input-group { margin-bottom: 15px; }
+    .input-group:last-child { margin-bottom: 0; }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    .label-row span.val {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls { display: flex; gap: 10px; align-items: center; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; cursor: pointer; }
+    input[type="number"], input[type="text"] {
+      background: #0b0e11;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 9px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input[type="number"] { width: 92px; text-align: right; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+    .stat .k { font-size: 0.77rem; color: var(--muted); margin-bottom: 3px; }
+    .stat .v { font-size: 1.14rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .highlight { background: var(--accent-dim); border-color: rgba(0, 210, 133, 0.4); }
+    .highlight .v { color: var(--accent); }
+
+    .loss-box { background: var(--danger-dim); border-color: rgba(239, 68, 68, 0.4); }
+    .loss-box .v { color: #f87171; }
+
+    .strat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .strat-tab {
+      background: #0b0e11;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .strat-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .step-box {
+      border-left: 3px solid var(--accent);
+      padding-left: 11px;
+      margin-bottom: 10px;
+      font-size: 0.89rem;
+      line-height: 1.45;
+    }
+    .step-box:last-child { margin-bottom: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--blue-dim);
+      color: #60a5fa;
+    }
+
+    .tip-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      margin-top: 12px;
+    }
+
+    .info-banner {
+      background: var(--blue-dim);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      margin-top: 12px;
+    }
+
+    details {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    details:last-child { margin-bottom: 0; }
+    summary {
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent); font-size: 1.15rem; }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin: 8px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .save-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .save-row input[type="text"] { flex: 1; }
+    .btn-primary {
+      background: var(--accent);
+      color: #051b11;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Beginner Trade & Kalshi Planner</h1>
+      <p>Plain-English risk, fee, and exit calculators for event markets & trading.</p>
+    </header>
+
+    <nav class="main-nav">
+      <button class="nav-btn active" id="navKalshi" onclick="switchView('kalshi')">🎯 Kalshi Events</button>
+      <button class="nav-btn" id="navStocks" onclick="switchView('stocks')">📈 Stocks & Crypto</button>
+      <button class="nav-btn" id="navLearn" onclick="switchView('learn')">📘 Guide & Log</button>
+    </nav>
+
+    <section class="view-section active" id="viewKalshi">
+      <div class="presets">
+        <button class="preset-btn" onclick="applyKalshiPreset('YES', 6, 15, 35)">🏈 Sports Underdog (15¢)</button>
+        <button class="preset-btn" onclick="applyKalshiPreset('YES', 15, 30, 55)">🌡️ Weather High Temp (30¢)</button>
+        <button class="preset-btn" onclick="applyKalshiPreset('NO', 25, 65, 85)">🏦 Fed Rate Hold NO (65¢)</button>
+        <button class="preset-btn" onclick="applyKalshiPreset('YES', 20, 50, 75)">📊 Daily S&P Bracket (50¢)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Contract Setup</div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="sideYesBtn" onclick="setSide('YES')">Buy YES</button>
+            <button class="toggle-btn no-side" id="sideNoBtn" onclick="setSide('NO')">Buy NO</button>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top:-6px; margin-bottom:12px;">
+          <span style="font-size:0.83rem; color:var(--muted);">Order Input Mode:</span>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="modeBudgetBtn" onclick="setKMode('budget')">$ Budget</button>
+            <button class="toggle-btn" id="modeSharesBtn" onclick="setKMode('shares')">Exact Shares</button>
+          </div>
+        </div>
+
+        <div class="input-group" id="budgetGroup">
+          <div class="label-row">
+            <label for="budgetNum">Max Cash to Risk ($)</label>
+            <span class="val" id="budgetDisp">$6.00</span>
+          </div>
+          <div class="controls">
+            <input type="range" id="budgetRange" min="1" max="200" step="1" value="6" />
+            <input type="number" id="budgetNum" min="1" max="10000" step="0.5" value="6" />
+          </div>
+        </div>
+
+        <div class="input-group" id="sharesGroup" style="display:none;">
+          <div class="label-row">
+            <label for="sharesNum">Contracts / Shares</label>
+            <span class="val" id="sharesDisp">38 shares</span>
+          </div>
+          <div class="controls">
+            <input type="range" id="sharesRange" min="1" max="500" step="1" value="38" />
+            <input type="number" id="sharesNum" min="1" max="10000" step="1" value="38" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="entryNum">Contract Price (¢)</label>
+            <span class="val" id="entryDisp">15¢</span>
+          </div>
+          <div class="controls">
+            <input type="range" id="entryRange" min="1" max="98" step="1" value="15" />
+            <input type="number" id="entryNum" min="1" max="99" step="1" value="15" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="k">Contracts Bought</div>
+            <div class="v" id="sharesOut">37</div>
+            <div class="sub" id="oddsTranslate">15% implied chance</div>
+          </div>
+          <div class="stat">
+            <div class="k">Total Cost (Max Loss)</div>
+            <div class="v" id="totalCostOut">$5.89</div>
+            <div class="sub" id="entryFeeOut">Includes ~$0.34 fee</div>
+          </div>
+          <div class="stat highlight">
+            <div class="k" id="payoutLabel">Payout If YES Happens</div>
+            <div class="v" id="maxPayoutOut">$37.00</div>
+            <div class="sub">Settles at $1.00/contract</div>
+          </div>
+          <div class="stat highlight">
+            <div class="k">Net Profit If Held</div>
+            <div class="v" id="maxProfitOut">+$31.11</div>
+            <div class="sub" id="roiOut">+528% return</div>
+          </div>
+        </div>
+
+        <div class="tip-banner" id="appTip"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">2. Sell Early Simulator</div>
+          <span class="badge" id="breakevenBadge">Breakeven: 17¢</span>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="liveNum">Simulate Market Price Moving To (¢)</label>
+            <span class="val" id="liveDisp">35¢</span>
+          </div>
+          <div class="controls">
+            <input type="range" id="liveRange" min="1" max="99" step="1" value="35" />
+            <input type="number" id="liveNum" min="1" max="99" step="1" value="35" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="k">Cash Out 100% Now</div>
+            <div class="v" id="sellAllCash">$12.36</div>
+            <div class="sub" id="sellAllFee">After ~$0.59 exit fee</div>
+          </div>
+          <div class="stat highlight" id="sellAllPnlBox">
+            <div class="k">Profit / Loss If Sold</div>
+            <div class="v" id="sellAllPnl">+$6.47</div>
+            <div class="sub" id="sellAllStatus">Above breakeven ✅</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">3. Beginner Exit Strategy</div>
+        <div class="strat-tabs">
+          <button class="strat-tab active" id="tabFree" onclick="setStrategy('free')">🛡️ Free Roll<br><small>Get stake back</small></button>
+          <button class="strat-tab" id="tabHalf" onclick="setStrategy('half')">⚖️ Half & Half<br><small>Lock some gain</small></button>
+          <button class="strat-tab" id="tabHold" onclick="setStrategy('hold')">💎 Hold to End<br><small>Zero exit fee</small></button>
+        </div>
+
+        <div id="planContent">
+          <div class="step-box" id="step1Text"></div>
+          <div class="step-box" id="step2Text"></div>
+          <div class="step-box" id="step3Text"></div>
+        </div>
+
+        <div class="save-row" style="margin-top:14px; margin-bottom:0;">
+          <input type="text" id="kalshiLabel" placeholder="Label (e.g. NYC High > 45° YES)" />
+          <button class="btn-primary" onclick="saveKalshiTrade()">Log Plan</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="viewStocks">
+      <div class="presets">
+        <button class="preset-btn" onclick="applyStockPreset(500, 2, 50, 46, 58)">📊 Swing Trade ($50)</button>
+        <button class="preset-btn" onclick="applyStockPreset(1000, 1, 180, 172, 200)">💻 Tech Stock ($180)</button>
+        <button class="preset-btn" onclick="applyStockPreset(300, 3, 15, 13.5, 19.5)">🪙 Crypto Move ($15)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Risk-First Trade Setup</div>
+          <span class="badge" id="rrBadge">Reward/Risk: 2.0x</span>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="acctNum">Total Trading Account ($)</label>
+            <span class="val" id="acctDisp">$500.00</span>
+          </div>
+          <div class="controls">
+            <input type="range" id="acctRange" min="50" max="10000" step="50" value="500" />
+            <input type="number" id="acctNum" min="10" max="1000000" step="10" value="500" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="riskPctNum">Max Account Risk on This Trade (%)</label>
+            <span class="val" id="riskPctDisp">2.0% ($10.00)</span>
+          </div>
+          <div class="controls">
+            <input type="range" id="riskPctRange" min="0.5" max="10" step="0.5" value="2" />
+            <input type="number" id="riskPctNum" min="0.1" max="50" step="0.5" value="2" />
+          </div>
+        </div>
+
+        <div class="grid" style="margin-bottom:12px;">
+          <div class="input-group" style="margin:0;">
+            <div class="label-row"><label for="stEntry">Entry Price ($)</label></div>
+            <input type="number" id="stEntry" style="width:100%; text-align:left;" step="0.01" value="50.00" />
+          </div>
+          <div class="input-group" style="margin:0;">
+            <div class="label-row"><label for="stStop">Stop-Loss Price ($)</label></div>
+            <input type="number" id="stStop" style="width:100%; text-align:left;" step="0.01" value="46.00" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row"><label for="stTarget">Profit Target Price ($)</label></div>
+          <input type="number" id="stTarget" style="width:100%; text-align:left;" step="0.01" value="58.00" />
+        </div>
+
+        <div class="grid">
+          <div class="stat">
+            <div class="k">Safe Position Size</div>
+            <div class="v" id="stShares">2.50 sh</div>
+            <div class="sub" id="stPosCost">Total buy: $125.00</div>
+          </div>
+          <div class="stat loss-box">
+            <div class="k">Max Loss If Stopped Out</div>
+            <div class="v" id="stMaxLoss">-$10.00</div>
+            <div class="sub" id="stStopPct">-8.0% drop from entry</div>
+          </div>
+          <div class="stat highlight">
+            <div class="k">Profit If Target Hits</div>
+            <div class="v" id="stMaxGain">+$20.00</div>
+            <div class="sub" id="stGainPct">+16.0% rise from entry</div>
+          </div>
+          <div class="stat">
+            <div class="k">Win Rate Needed</div>
+            <div class="v" id="stWinNeeded">33%</div>
+            <div class="sub">To break even long-term</div>
+          </div>
+        </div>
+
+        <div class="info-banner" id="stockAdviceBox"></div>
+
+        <div class="save-row" style="margin-top:14px; margin-bottom:0;">
+          <input type="text" id="stockLabel" placeholder="Ticker (e.g. AAPL Swing)" />
+          <button class="btn-primary" onclick="saveStockTrade()">Log Plan</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="viewLearn">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Your Saved Trade Plans</div>
+        <div id="savedList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Kalshi & Event Markets Explained</div>
+        <details open>
+          <summary>How do YES and NO prices work?</summary>
+          <p>Every contract pays <strong>$1.00</strong> if you are right and <strong>$0.00</strong> if you are wrong. The price (from 1¢ to 99¢) is the market's estimated probability. Buying <strong>YES at 30¢</strong> means you risk 30¢ per contract to win $1.00 (a 70¢ profit). Buying <strong>NO at 70¢</strong> means you risk 70¢ to win $1.00 (a 30¢ profit).</p>
+        </details>
+        <details>
+          <summary>Why does Kalshi ask for "Shares" instead of "$"?</summary>
+          <p>When your order type is set to <strong>Limit Order</strong>, you control the exact cent price you pay, so you enter how many contracts/shares you want. Switch the order dropdown to <strong>Market Order / Dollars</strong> if you prefer typing an exact dollar amount like $10.</p>
+        </details>
+        <details>
+          <summary>How do fees work on Kalshi?</summary>
+          <p>Trading fees are lowest when contracts are very cheap (5¢–15¢) or very expensive (85¢–95¢), and highest around 50¢. If you hold a winning contract until the event ends, there is <strong>$0 settlement fee</strong>. Selling early before the event finishes incurs a small exit trading fee.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Stock & Crypto Basics for New Traders</div>
+        <details>
+          <summary>What is a Stop-Loss order?</summary>
+          <p>A <strong>Stop-Loss</strong> is an automatic safety exit you set below your buy price. If the stock or coin drops to that price, your broker automatically sells it so a small dip doesn't turn into a massive loss.</p>
+        </details>
+        <details>
+          <summary>What is the "2% Risk Rule"?</summary>
+          <p>Instead of deciding how much to buy randomly, experienced traders decide how much they are willing to lose if wrong—typically <strong>1% to 2%</strong> of their total account—and size their shares based on the distance to their Stop-Loss.</p>
+        </details>
+        <details>
+          <summary>What is Reward-to-Risk Ratio (R:R)?</summary>
+          <p>If you risk $10 to make $20, your Reward-to-Risk ratio is <strong>2.0x (2:1)</strong>. With a 2:1 ratio, you can be wrong more than half the time and still come out ahead overall.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function switchView(view) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      if (view === "kalshi") {
+        document.getElementById("viewKalshi").classList.add("active");
+        document.getElementById("navKalshi").classList.add("active");
+      } else if (view === "stocks") {
+        document.getElementById("viewStocks").classList.add("active");
+        document.getElementById("navStocks").classList.add("active");
+      } else {
+        document.getElementById("viewLearn").classList.add("active");
+        document.getElementById("navLearn").classList.add("active");
+        renderSaved();
+      }
+    }
+
+    function fmt(n) {
+      return (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+    }
+
+    let kSide = "YES";
+    let kMode = "budget";
+    let kStrat = "free";
+    let kState = {};
+
+    function calcKalshiFee(contracts, priceCents) {
+      if (contracts <= 0 || priceCents <= 0 || priceCents >= 100) return 0;
+      const p = priceCents / 100;
+      const raw = 0.07 * contracts * p * (1 - p);
+      return Math.ceil(raw * 100 - 1e-9) / 100;
+    }
+
+    function toAmericanOdds(cents) {
+      const p = cents / 100;
+      if (p <= 0 || p >= 1) return "";
+      return p < 0.5
+        ? "+" + Math.round(((1 - p) / p) * 100)
+        : "-" + Math.round((p / (1 - p)) * 100);
+    }
+
+    const kEls = {
+      sideYesBtn: document.getElementById("sideYesBtn"),
+      sideNoBtn: document.getElementById("sideNoBtn"),
+      modeBudgetBtn: document.getElementById("modeBudgetBtn"),
+      modeSharesBtn: document.getElementById("modeSharesBtn"),
+      budgetGroup: document.getElementById("budgetGroup"),
+      sharesGroup: document.getElementById("sharesGroup"),
+      budgetRange: document.getElementById("budgetRange"),
+      budgetNum: document.getElementById("budgetNum"),
+      budgetDisp: document.getElementById("budgetDisp"),
+      sharesRange: document.getElementById("sharesRange"),
+      sharesNum: document.getElementById("sharesNum"),
+      sharesDisp: document.getElementById("sharesDisp"),
+      entryRange: document.getElementById("entryRange"),
+      entryNum: document.getElementById("entryNum"),
+      entryDisp: document.getElementById("entryDisp"),
+      liveRange: document.getElementById("liveRange"),
+      liveNum: document.getElementById("liveNum"),
+      liveDisp: document.getElementById("liveDisp"),
+      sharesOut: document.getElementById("sharesOut"),
+      oddsTranslate: document.getElementById("oddsTranslate"),
+      totalCostOut: document.getElementById("totalCostOut"),
+      entryFeeOut: document.getElementById("entryFeeOut"),
+      payoutLabel: document.getElementById("payoutLabel"),
+      maxPayoutOut: document.getElementById("maxPayoutOut"),
+      maxProfitOut: document.getElementById("maxProfitOut"),
+      roiOut: document.getElementById("roiOut"),
+      appTip: document.getElementById("appTip"),
+      breakevenBadge: document.getElementById("breakevenBadge"),
+      sellAllCash: document.getElementById("sellAllCash"),
+      sellAllFee: document.getElementById("sellAllFee"),
+      sellAllPnlBox: document.getElementById("sellAllPnlBox"),
+      sellAllPnl: document.getElementById("sellAllPnl"),
+      sellAllStatus: document.getElementById("sellAllStatus"),
+      step1Text: document.getElementById("step1Text"),
+      step2Text: document.getElementById("step2Text"),
+      step3Text: document.getElementById("step3Text")
+    };
+
+    function sync(r, n, fn) {
+      r.addEventListener("input", () => { n.value = r.value; fn(); });
+      n.addEventListener("input", () => { r.value = n.value; fn(); });
+    }
+    sync(kEls.budgetRange, kEls.budgetNum, updateKalshi);
+    sync(kEls.sharesRange, kEls.sharesNum, updateKalshi);
+    sync(kEls.entryRange, kEls.entryNum, updateKalshi);
+    sync(kEls.liveRange, kEls.liveNum, updateKalshi);
+
+    function setSide(s) {
+      kSide = s;
+      kEls.sideYesBtn.classList.toggle("active", s === "YES");
+      kEls.sideNoBtn.classList.toggle("active", s === "NO");
+      kEls.payoutLabel.textContent = `Payout If ${s} Happens`;
+      updateKalshi();
+    }
+
+    function setKMode(m) {
+      kMode = m;
+      kEls.modeBudgetBtn.classList.toggle("active", m === "budget");
+      kEls.modeSharesBtn.classList.toggle("active", m === "shares");
+      kEls.budgetGroup.style.display = m === "budget" ? "block" : "none";
+      kEls.sharesGroup.style.display = m === "shares" ? "block" : "none";
+      updateKalshi();
+    }
+
+    function setStrategy(s) {
+      kStrat = s;
+      document.getElementById("tabFree").classList.toggle("active", s === "free");
+      document.getElementById("tabHalf").classList.toggle("active", s === "half");
+      document.getElementById("tabHold").classList.toggle("active", s === "hold");
+      updateKalshi();
+    }
+
+    function applyKalshiPreset(side, budget, entry, live) {
+      setSide(side);
+      setKMode("budget");
+      kEls.budgetRange.value = kEls.budgetNum.value = budget;
+      kEls.entryRange.value = kEls.entryNum.value = entry;
+      kEls.liveRange.value = kEls.liveNum.value = live;
+      updateKalshi();
+    }
+
+    function updateKalshi() {
+      const entry = Math.min(99, Math.max(1, parseInt(kEls.entryNum.value) || 15));
+      const live = Math.min(99, Math.max(1, parseInt(kEls.liveNum.value) || 35));
+      kEls.entryDisp.textContent = entry + "¢";
+      kEls.liveDisp.textContent = live + "¢";
+
+      let shares = 0;
+      if (kMode === "budget") {
+        const budget = Math.max(0.5, parseFloat(kEls.budgetNum.value) || 0);
+        kEls.budgetDisp.textContent = fmt(budget);
+        shares = Math.floor(budget / (entry / 100));
+        while (shares > 0) {
+          if (shares * (entry / 100) + calcKalshiFee(shares, entry) <= budget + 1e-9) break;
+          shares--;
+        }
+        kEls.sharesNum.value = shares;
+        kEls.sharesRange.value = Math.min(500, shares);
+      } else {
+        shares = Math.max(1, parseInt(kEls.sharesNum.value) || 1);
+        kEls.sharesDisp.textContent = shares + " shares";
+      }
+
+      const shareCost = shares * (entry / 100);
+      const entryFee = calcKalshiFee(shares, entry);
+      const totalCost = shareCost + entryFee;
+      const maxPayout = shares * 1.0;
+      const maxProfit = maxPayout - totalCost;
+      const roi = totalCost > 0 ? (maxProfit / totalCost) * 100 : 0;
+
+      kEls.sharesOut.textContent = shares;
+      kEls.oddsTranslate.textContent = `${entry}% chance (${toAmericanOdds(entry)})`;
+      kEls.totalCostOut.textContent = fmt(totalCost);
+      kEls.entryFeeOut.textContent = `Includes ~${fmt(entryFee)} fee`;
+      kEls.maxPayoutOut.textContent = fmt(maxPayout);
+      kEls.maxProfitOut.textContent = "+" + fmt(maxProfit);
+      kEls.roiOut.textContent = `+${roi.toFixed(0)}% return`;
+
+      kEls.appTip.innerHTML = `<strong>App Ticket Tip:</strong> Select <strong>Buy ${kSide}</strong> → <strong>Limit Order</strong> → Price <strong>${entry}¢</strong> → Shares <strong>${shares}</strong> (Total cost ~${fmt(totalCost)}).`;
+
+      let bePrice = 99;
+      for (let p = entry; p <= 99; p++) {
+        if (shares * (p / 100) - calcKalshiFee(shares, p) >= totalCost) {
+          bePrice = p;
+          break;
+        }
+      }
+      kEls.breakevenBadge.textContent = `Breakeven: ${bePrice}¢`;
+
+      const exitFee = calcKalshiFee(shares, live);
+      const netExit = shares * (live / 100) - exitFee;
+      const pnl = netExit - totalCost;
+
+      kEls.sellAllCash.textContent = fmt(netExit);
+      kEls.sellAllFee.textContent = `After ~${fmt(exitFee)} exit fee`;
+      kEls.sellAllPnl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl);
+
+      if (pnl >= 0) {
+        kEls.sellAllPnlBox.className = "stat highlight";
+        kEls.sellAllStatus.textContent = "Profitable exit ✅";
+      } else {
+        kEls.sellAllPnlBox.className = "stat loss-box";
+        kEls.sellAllStatus.textContent = `Below ${bePrice}¢ breakeven ⚠️`;
+      }
+
+      if (shares === 0) {
+        kEls.step1Text.innerHTML = "Increase your budget slightly to afford at least 1 contract.";
+        kEls.step2Text.innerHTML = "";
+        kEls.step3Text.innerHTML = "";
+      } else if (kStrat === "hold") {
+        kEls.step1Text.innerHTML = `<strong>1. Buy & Hold:</strong> Buy <strong>${shares} ${kSide}</strong> contracts at <strong>${entry}¢</strong> (${fmt(totalCost)} max risk).`;
+        kEls.step2Text.innerHTML = `<strong>2. Zero Exit Fees:</strong> Holding to settlement avoids mid-market exit fees.`;
+        kEls.step3Text.innerHTML = `<strong>3. Settlement:</strong> Collect <strong>${fmt(maxPayout)}</strong> (+${fmt(maxProfit)} net) if ${kSide} wins.`;
+      } else if (kStrat === "half") {
+        const half = Math.max(1, Math.floor(shares / 2));
+        const rem = shares - half;
+        const halfCash = half * (live / 100) - calcKalshiFee(half, live);
+        const diff = halfCash - totalCost;
+        kEls.step1Text.innerHTML = `<strong>1. Enter:</strong> Buy <strong>${shares} ${kSide}</strong> contracts at <strong>${entry}¢</strong> (${fmt(totalCost)}).`;
+        kEls.step2Text.innerHTML = `<strong>2. Limit Sell Half at ${live}¢:</strong> Sell <strong>${half}</strong> contracts at <strong>${live}¢</strong> for <strong>${fmt(halfCash)}</strong> (${diff >= 0 ? "locks +" + fmt(diff) + " profit" : "cuts risk down to " + fmt(Math.abs(diff))}).`;
+        kEls.step3Text.innerHTML = `<strong>3. Let ${rem} Ride:</strong> Remaining contracts pay up to <strong>${fmt(rem)}</strong> at settlement.`;
+      } else {
+        if (live <= entry) {
+          kEls.step1Text.innerHTML = `<strong>Raise Simulator Slider:</strong> Slide the live price above <strong>${entry}¢</strong> to see how many contracts to sell to recover your ${fmt(totalCost)}.`;
+          kEls.step2Text.innerHTML = "";
+          kEls.step3Text.innerHTML = "";
+        } else {
+          let sellSh = null;
+          let rec = 0;
+          for (let s = 1; s <= shares; s++) {
+            const p = s * (live / 100) - calcKalshiFee(s, live);
+            if (p >= totalCost) { sellSh = s; rec = p; break; }
+          }
+          if (sellSh === null) {
+            kEls.step1Text.innerHTML = `<strong>Price Too Low for Free Roll:</strong> Slide the live price to at least <strong>${bePrice}¢</strong> to recover your ${fmt(totalCost)} stake.`;
+            kEls.step2Text.innerHTML = "";
+            kEls.step3Text.innerHTML = "";
+          } else {
+            const freeSh = shares - sellSh;
+            const buf = rec - totalCost;
+            kEls.step1Text.innerHTML = `<strong>1. Enter:</strong> Buy <strong>${shares} ${kSide}</strong> at <strong>${entry}¢</strong> (${fmt(totalCost)}).`;
+            kEls.step2Text.innerHTML = `<strong>2. Auto-Recover Stake:</strong> Set a <strong>Limit Sell</strong> for <strong>${sellSh} contracts</strong> at <strong>${live}¢</strong> to get <strong>${fmt(rec)}</strong> back (100% of your stake + ${fmt(buf)}).`;
+            kEls.step3Text.innerHTML = `<strong>3. Risk-Free Upside:</strong> Keep <strong>${freeSh} contracts</strong> riding for <strong>+${fmt(freeSh + buf)}</strong> potential profit with $0 left at risk.`;
+          }
+        }
+      }
+
+      kState = { type: "Kalshi", summary: `${shares} ${kSide} @ ${entry}¢ (${fmt(totalCost)}) • BE: ${bePrice}¢` };
+    }
+
+    const sEls = {
+      acctRange: document.getElementById("acctRange"),
+      acctNum: document.getElementById("acctNum"),
+      acctDisp: document.getElementById("acctDisp"),
+      riskPctRange: document.getElementById("riskPctRange"),
+      riskPctNum: document.getElementById("riskPctNum"),
+      riskPctDisp: document.getElementById("riskPctDisp"),
+      stEntry: document.getElementById("stEntry"),
+      stStop: document.getElementById("stStop"),
+      stTarget: document.getElementById("stTarget"),
+      rrBadge: document.getElementById("rrBadge"),
+      stShares: document.getElementById("stShares"),
+      stPosCost: document.getElementById("stPosCost"),
+      stMaxLoss: document.getElementById("stMaxLoss"),
+      stStopPct: document.getElementById("stStopPct"),
+      stMaxGain: document.getElementById("stMaxGain"),
+      stGainPct: document.getElementById("stGainPct"),
+      stWinNeeded: document.getElementById("stWinNeeded"),
+      stockAdviceBox: document.getElementById("stockAdviceBox")
+    };
+
+    sync(sEls.acctRange, sEls.acctNum, updateStocks);
+    sync(sEls.riskPctRange, sEls.riskPctNum, updateStocks);
+    [sEls.stEntry, sEls.stStop, sEls.stTarget].forEach(el => el.addEventListener("input", updateStocks));
+
+    let sState = {};
+
+    function applyStockPreset(acct, riskPct, entry, stop, target) {
+      sEls.acctRange.value = sEls.acctNum.value = acct;
+      sEls.riskPctRange.value = sEls.riskPctNum.value = riskPct;
+      sEls.stEntry.value = entry;
+      sEls.stStop.value = stop;
+      sEls.stTarget.value = target;
+      updateStocks();
+    }
+
+    function updateStocks() {
+      const acct = Math.max(10, parseFloat(sEls.acctNum.value) || 500);
+      const riskPct = Math.max(0.1, parseFloat(sEls.riskPctNum.value) || 2);
+      const maxDollarRisk = acct * (riskPct / 100);
+
+      sEls.acctDisp.textContent = fmt(acct);
+      sEls.riskPctDisp.textContent = `${riskPct.toFixed(1)}% (${fmt(maxDollarRisk)})`;
+
+      const entry = Math.max(0.0001, parseFloat(sEls.stEntry.value) || 50);
+      const stop = Math.max(0.0001, parseFloat(sEls.stStop.value) || 46);
+      const target = Math.max(0.0001, parseFloat(sEls.stTarget.value) || 58);
+
+      const riskPerShare = entry - stop;
+      const rewardPerShare = target - entry;
+
+      if (riskPerShare <= 0) {
+        sEls.rrBadge.textContent = "Invalid Stop";
+        sEls.stockAdviceBox.innerHTML = "<strong>Check your Stop-Loss:</strong> For a standard long (buy) trade, your Stop-Loss price must be <strong>lower</strong> than your Entry price.";
+        return;
+      }
+
+      const shares = maxDollarRisk / riskPerShare;
+      const posCost = shares * entry;
+      const maxGain = Math.max(0, shares * rewardPerShare);
+      const rr = rewardPerShare > 0 ? rewardPerShare / riskPerShare : 0;
+      const winNeeded = rr > 0 ? (1 / (1 + rr)) * 100 : 100;
+      const stopDropPct = ((entry - stop) / entry) * 100;
+      const targetGainPct = ((target - entry) / entry) * 100;
+
+      sEls.rrBadge.textContent = `Reward/Risk: ${rr.toFixed(2)}x`;
+      sEls.stShares.textContent = `${shares.toFixed(2)} units`;
+      sEls.stPosCost.textContent = `Position size: ${fmt(posCost)}`;
+      sEls.stMaxLoss.textContent = `-${fmt(maxDollarRisk)}`;
+      sEls.stStopPct.textContent = `-${stopDropPct.toFixed(1)}% from entry`;
+      sEls.stMaxGain.textContent = `+${fmt(maxGain)}`;
+      sEls.stGainPct.textContent = `+${targetGainPct.toFixed(1)}% from entry`;
+      sEls.stWinNeeded.textContent = `${winNeeded.toFixed(0)}%`;
+
+      let note = `<strong>Beginner Check:</strong> Buy <strong>${shares.toFixed(2)} shares/coins</strong> (${fmt(posCost)} total) and immediately place a <strong>Stop-Loss at ${fmt(stop)}</strong>. `;
+      if (posCost > acct) {
+        note += `⚠️ Note: This position costs more than your ${fmt(acct)} account—widen your stop-loss or reduce share count.`;
+      } else if (rr < 1.5) {
+        note += `Your Reward-to-Risk (${rr.toFixed(2)}x) is low—try aiming for at least <strong>2.0x</strong> reward vs. risk.`;
+      } else {
+        note += `Solid <strong>${rr.toFixed(2)}x</strong> Reward-to-Risk setup.`;
+      }
+      sEls.stockAdviceBox.innerHTML = note;
+
+      sState = { type: "Trade", summary: `${shares.toFixed(2)} @ ${fmt(entry)} • Stop ${fmt(stop)} • Target ${fmt(target)}` };
+    }
+
+    function renderSaved() {
+      const list = document.getElementById("savedList");
+      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
+      if (items.length === 0) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">No saved plans yet. Use <strong>Log Plan</strong> in either calculator tab to save setups here.</div>`;
+        return;
+      }
+      list.innerHTML = items.map((item, idx) => `
+        <div class="saved-item">
+          <div>
+            <span class="badge" style="margin-bottom:4px;">${item.type}</span> <strong>${item.label}</strong><br/>
+            <span style="color:var(--muted);">${item.summary}</span>
+          </div>
+          <button class="del-btn" onclick="deleteSaved(${idx})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function saveKalshiTrade() {
+      const inp = document.getElementById("kalshiLabel");
+      const label = inp.value.trim() || "Kalshi Contract";
+      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
+      items.unshift({ label, ...kState });
+      localStorage.setItem("multi_trade_log", JSON.stringify(items.slice(0, 15)));
+      inp.value = "";
+      switchView("learn");
+    }
+
+    function saveStockTrade() {
+      const inp = document.getElementById("stockLabel");
+      const label = inp.value.trim() || "Stock/Crypto Trade";
+      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
+      items.unshift({ label, ...sState });
+      localStorage.setItem("multi_trade_log", JSON.stringify(items.slice(0, 15)));
+      inp.value = "";
+      switchView("learn");
+    }
+
+    function deleteSaved(idx) {
+      const items = JSON.parse(localStorage.getItem("multi_trade_log") || "[]");
+      items.splice(idx, 1);
+      localStorage.setItem("multi_trade_log", JSON.stringify(items));
+      renderSaved();
+    }
+
+    updateKalshi();
+    updateStocks();
+    renderSaved();
+  </script>
+</body>
+</html>
