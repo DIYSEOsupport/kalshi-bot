@@ -55,7 +55,7 @@ def render_deals_tab(rows, sub_col, label_col, category_name, key_prefix):
   if not rows: st.info(f"No matching {category_name} deals right now."); return
   h1, h2, h3, h4, h5 = st.columns([0.85, 3.8, 0.55, 1.25, 0.45])
   h1.caption("**Type**"); h2.caption("**Deal Summary**"); h3.caption("**Calc**"); h4.caption("**Bet**"); h5.caption("**Save**")
-  for idx, r in enumerate(rows[:25]):
+  for idx, r in enumerate(rows[:100]):
     badge = "🟢 Buy" if "Buy" in r["Action"] else ("🟡 Limit" if "Limit" in r["Action"] else "⚪ Watch")
     short_pick = r[label_col].replace("Will the maximum temperature be ", "").replace(" on ", " | ").replace("?", "")
     pick_lbl = f"{r['City']}: {short_pick}" if "City" in r and r["City"] not in short_pick else short_pick

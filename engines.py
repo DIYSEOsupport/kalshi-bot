@@ -9,7 +9,27 @@ EST = ZoneInfo("America/New_York")
 NWS_BASE = "https://api.weather." + "gov/points/"
 POLY_EV = "https://gamma-api.polymarket." + "com/events"
 HEADERS = {"User-Agent": "KalshiDealFinder/2.0"}
-NWS_CITIES = {"Tampa / Sarasota": (["KXHIGHTPA", "KXHIGHTMP"], 27.9506, -82.4572), "Orlando": (["KXHIGHORL", "KXHIGHTORL"], 28.5383, -81.3792), "Fort Myers": (["KXHIGHFMY", "KXHIGHRSW"], 26.6406, -81.8723), "Miami": (["KXHIGHMIA"], 25.7617, -80.1918), "NYC": (["KXHIGHNY"], 40.7831, -73.9712), "Chicago": (["KXHIGHCHI"], 41.8781, -87.6298), "LA": (["KXHIGHLAX"], 34.0522, -118.2437)}
+NWS_CITIES = {
+  "Miami": (["KXHIGHMIA"], 25.7617, -80.1918),
+  "Orlando": (["KXHIGHTORL"], 28.5383, -81.3792),
+  "NYC": (["KXHIGHNY"], 40.7831, -73.9712),
+  "Chicago": (["KXHIGHCHI"], 41.8781, -87.6298),
+  "LA": (["KXHIGHLAX"], 34.0522, -118.2437),
+  "Atlanta": (["KXHIGHTATL"], 33.7490, -84.3880),
+  "Boston": (["KXHIGHTBOS"], 42.3601, -71.0589),
+  "Washington DC": (["KXHIGHTDC"], 38.9072, -77.0369),
+  "Denver": (["KXHIGHDEN"], 39.7392, -104.9903),
+  "Dallas": (["KXHIGHTDAL"], 32.7767, -96.7970),
+  "Houston": (["KXHIGHHOU", "KXHIGHTHOU"], 29.7604, -95.3698),
+  "Austin": (["KXHIGHAUS"], 30.2672, -97.7431),
+  "Las Vegas": (["KXHIGHTLV"], 36.1699, -115.1398),
+  "Phoenix": (["KXHIGHTPHX"], 33.4484, -112.0740),
+  "Philadelphia": (["KXHIGHPHIL"], 39.9526, -75.1652),
+  "Seattle": (["KXHIGHTSEA"], 47.6062, -122.3321),
+  "San Francisco": (["KXHIGHTSFO"], 37.7749, -122.4194),
+  "Minneapolis": (["KXHIGHTMIN"], 44.9778, -93.2650),
+  "New Orleans": (["KXHIGHTNOLA"], 29.9511, -90.0715),
+}
 def evaluate_offer(fp, km, min_edge, is_yes=True, allow_maker=True):
   ask_s = km.get("yes_ask_dollars") if is_yes else km.get("no_ask_dollars")
   bid_s = km.get("yes_bid_dollars") if is_yes else km.get("no_bid_dollars")
