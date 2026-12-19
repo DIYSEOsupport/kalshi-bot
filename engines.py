@@ -1,11 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+import json
 from zoneinfo import ZoneInfo
 import requests
 from politics import scan_politics as _spol
 from pro_scanner import KALSHI_URL, ODDS_BASE, SHARP_BOOKS, SPORTS, TEAM_CODES, devig, quarter_kelly
 EST = ZoneInfo("America/New_York")
 NWS_BASE = "https://api.weather." + "gov/points/"
+POLY_EV = "https://gamma-api.polymarket." + "com/events"
 HEADERS = {"User-Agent": "KalshiDealFinder/2.0"}
 NWS_CITIES = {"Tampa / Sarasota": (["KXHIGHTPA", "KXHIGHTMP"], 27.9506, -82.4572), "Orlando": (["KXHIGHORL", "KXHIGHTORL"], 28.5383, -81.3792), "Fort Myers": (["KXHIGHFMY", "KXHIGHRSW"], 26.6406, -81.8723), "Miami": (["KXHIGHMIA"], 25.7617, -80.1918), "NYC": (["KXHIGHNY"], 40.7831, -73.9712), "Chicago": (["KXHIGHCHI"], 41.8781, -87.6298), "LA": (["KXHIGHLAX"], 34.0522, -118.2437)}
 def evaluate_offer(fp, km, min_edge, is_yes=True, allow_maker=True):
@@ -13,7 +15,7 @@ def evaluate_offer(fp, km, min_edge, is_yes=True, allow_maker=True):
   bid_s = km.get("yes_bid_dollars") if is_yes else km.get("no_bid_dollars")
   if not ask_s or not bid_s: return None
   ask, bid = float(ask_s), float(bid_s)
-  if ask <= 0.02 or ask >= 0.98 or round((ask - bid) * 100, 1) > 6.0: return None
+  if ask <= 0.02 or ask >= 0.98 or round((ask - bid) * 100, 1) > 8.0: return None
   taker_eff = ask + 0.07 * ask * (1.0 - ask)
   taker_edge = round((fp - taker_eff) * 100, 2)
   maker_px = round(min(bid + 0.01, ask - 0.01), 2)
@@ -23,26 +25,44 @@ def evaluate_offer(fp, km, min_edge, is_yes=True, allow_maker=True):
   return ("Watch", ask, taker_eff, max(taker_edge, maker_edge))
 
 def scan_politics(bankroll=35.0, min_edge=3.0): return _spol(bankroll, min_edge, evaluate_offer)
+def _poly_sports():
+  try:
+    r = requests.get(POLY_EV.replace("/events", "/markets"), params={"active": "true", "closed": "false", "sports_market_types": "moneyline", "limit": 300, "order": "volume24hr", "ascending": "false"}, timeout=8)
+    data = r.json() if r.status_code == 200 else []
+  except Exception: return []
+  out = []
+  for m in data:
+    try:
+      nms, pxs = json.loads(m.get("outcomes", "[]")), [float(x) for x in json.loads(m.get("outcomePrices", "[]"))]
+    except Exception: continue
+    if len(nms) == 2 and len(pxs) == 2 and 0.03 < pxs[0] < 0.97 and nms[0] != "Yes":
+      out.append((m.get("gameStartTime") or m.get("endDate") or "", nms[1], nms[0], pxs[1], pxs[0]))
+  return out
 def scan_sports(key, br, min_edge):
-  now_utc, cutoff_utc, rows, seen = datetime.now(timezone.utc), datetime.now(timezone.utc) + timedelta(hours=72), [], set()
+  now_u, cut_u, rows, seen = datetime.now(timezone.utc), datetime.now(timezone.utc) + timedelta(days=7), [], set()
   def fetch_sp(item):
-    _, (sp_slug, win_s, _) = item
-    r = requests.get(f"{ODDS_BASE}/{sp_slug}/odds", params={"apiKey": key, "regions": "us,eu", "markets": "h2h", "oddsFormat": "american"}, timeout=6)
-    kr = requests.get(KALSHI_URL, params={"status": "open", "series_ticker": win_s, "limit": 100}, timeout=6)
-    return (r.json() if r.status_code == 200 else []), (kr.json().get("markets", []) if kr.status_code == 200 else [])
+    sp_name, (sp_slug, win_s, _) = item
+    r = requests.get(f"{ODDS_BASE}/{sp_slug}/odds", params={"apiKey": key, "regions": "us,eu", "markets": "h2h", "oddsFormat": "american"}, timeout=6) if key else None
+    kr = requests.get(KALSHI_URL, params={"status": "open", "series_ticker": win_s, "limit": 150}, timeout=6)
+    kms = kr.json().get("markets", []) if kr.status_code == 200 else []
+    games = []
+    if r is not None and r.status_code == 200:
+      for g in r.json():
+        hm, aw = g["home_team"], g["away_team"]
+        pool = [b for b in g.get("bookmakers", []) if b["key"] in SHARP_BOOKS] or g.get("bookmakers", [])
+        h2h = {bk["key"]: devig({o["name"]:o["price"] for o in mk["outcomes"]}[hm], {o["name"]:o["price"] for o in mk["outcomes"]}[aw]) for bk in pool for mk in bk.get("markets", []) if mk["key"] == "h2h" and hm in {o["name"] for o in mk["outcomes"]}}
+        if h2h: games.append((g.get("commence_time",""), hm, aw, sum(x[0] for x in h2h.values())/len(h2h), sum(x[1] for x in h2h.values())/len(h2h)))
+    else: games = _poly_sports()
+    return games, kms
   with ThreadPoolExecutor(max_workers=6) as ex: batches = list(ex.map(fetch_sp, SPORTS.items()))
   for games, km_list in batches:
-    for g in games:
-      try: ct = datetime.fromisoformat(g["commence_time"].replace("Z", "+00:00"))
-      except Exception: continue
-      if not (now_utc <= ct <= cutoff_utc): continue
-      hm, aw = g["home_team"], g["away_team"]
-      hc, ac = TEAM_CODES.get(hm, ""), TEAM_CODES.get(aw, "")
+    for ts, hm, aw, fp_h, fp_a in games:
+      try: ct = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+      except Exception: ct = now_u + timedelta(hours=12)
+      if not (now_u - timedelta(hours=2) <= ct <= cut_u): continue
+      hc = next((v for k, v in TEAM_CODES.items() if hm.lower() in k.lower() or k.lower().endswith(hm.lower())), "")
+      ac = next((v for k, v in TEAM_CODES.items() if aw.lower() in k.lower() or k.lower().endswith(aw.lower())), "")
       if not (hc and ac): continue
-      pool = [b for b in g.get("bookmakers", []) if b["key"] in SHARP_BOOKS] or g.get("bookmakers", [])
-      h2h = {bk["key"]: devig({o["name"]:o["price"] for o in mk["outcomes"]}[hm], {o["name"]:o["price"] for o in mk["outcomes"]}[aw]) for bk in pool for mk in bk.get("markets", []) if mk["key"] == "h2h" and hm in {o["name"] for o in mk["outcomes"]}}
-      if not h2h: continue
-      fp_h, fp_a = sum(x[0] for x in h2h.values())/len(h2h), sum(x[1] for x in h2h.values())/len(h2h)
       t_str = ct.astimezone(EST).strftime("%a %I:%M %p")
       for km in km_list:
         tkr = km.get("ticker", "")
@@ -64,7 +84,10 @@ def scan_weather(br, min_edge):
     if pt.status_code != 200: return []
     fc = requests.get(pt.json()["properties"]["forecastHourly"], headers=HEADERS, timeout=5)
     if fc.status_code != 200: return []
-    by_day = {p["startTime"][:10]: max(p["temperature"], -99) for p in fc.json()["properties"]["periods"]}
+    by_day = {}
+    for p in fc.json()["properties"]["periods"]:
+      d = p["startTime"][:10]
+      by_day[d] = max(by_day.get(d, -99), p["temperature"])
     out = []
     for stkr in stks:
       kr = requests.get(KALSHI_URL, params={"status": "open", "series_ticker": stkr, "limit": 50}, timeout=5)
