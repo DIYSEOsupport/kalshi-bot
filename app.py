@@ -11,7 +11,7 @@ st.set_page_config(page_title="Diana's Deal Desk", layout="wide")
 EST = ZoneInfo("America/New_York")
 st.title("Diana's Deal Desk")
 apply_brand()
-st.markdown("<div class='key-bar'><b>Welcome, Diana.</b> &nbsp;|&nbsp; <b>Color Key:</b> <span class='pill-buy'>Buy Now</span> Instant fill at asking price &nbsp; <span class='pill-lim'>Limit</span> Zero-fee bid 1¢ above best offer &nbsp; <span class='pill-wat'>Watch</span> Below discount target</div>", unsafe_allow_html=True)
+st.markdown("<div class='key-bar'><b>Welcome, Diana.</b> &nbsp;|&nbsp; <b>Color Key:</b> 🟢 <b>Buy</b> Instant fill at asking price &nbsp; 🟡 <b>Limit</b> Zero-fee bid 1¢ above best offer &nbsp; ⚪ <b>Watch</b> Below discount target</div>", unsafe_allow_html=True)
 with st.sidebar:
   st.header("Diana's Settings")
   api_key = st.text_input("Odds API Key", value=os.getenv("ODDS_API_KEY", ""), type="password")
@@ -41,26 +41,27 @@ def render_deals_tab(df, sub_col, label_col, category_name, key_prefix):
   if df.empty:
     st.info(f"No matching {category_name} deals right now.")
     return
-  h1, h2, h3, h4 = st.columns([0.9, 4.3, 1.25, 0.65])
-  h1.caption("**Order**"); h2.caption("**Deal Summary (Click 💡 for explanation & steps)**"); h3.caption("**Suggested**"); h4.caption("**Save**")
+  h1, h2, h3, h4 = st.columns([0.85, 4.1, 1.35, 0.45])
+  h1.caption("**Type**"); h2.caption("**Deal Summary (Click for steps)**"); h3.caption("**Bet**"); h4.caption("**Save**")
   for idx, r in df.head(25).iterrows():
-    is_buy, is_lim = "Buy" in r["Action"], "Limit" in r["Action"]
-    pill = f"<span class='{'pill-buy' if is_buy else ('pill-lim' if is_lim else 'pill-wat')}'>{'Buy Now' if is_buy else ('Limit' if is_lim else 'Watch')}</span>"
+    badge = "🟢 Buy" if "Buy" in r["Action"] else ("🟡 Limit" if "Limit" in r["Action"] else "⚪ Watch")
     short_pick = r[label_col].replace("Will the maximum temperature be ", "").replace(" on ", " | ").replace("?", "")
     prefix = f"{r['City']}: " if "City" in r and r["City"] not in short_pick else ""
-    c1, c2, c3, c4 = st.columns([0.9, 4.3, 1.25, 0.65])
-    c1.markdown(pill, unsafe_allow_html=True)
-    s_txt, s_pop = c2.columns([6.5, 0.8])
-    s_txt.markdown(f"**{prefix}{short_pick}** — {r[sub_col]} | Fair **{r['_fair_c']}¢** vs Kalshi **{r['_order_c']}¢** (**+{r['_edge']:.1f}%**)")
-    with s_pop.popover("💡"):
-      st.markdown(f"**Why Diana has an edge:** Benchmark odds price this at **{r['_fair_c']}¢**, while Kalshi is at **{r['_order_c']}¢** (**+{r['_edge']:.1f}%** net discount after fees).\n\n**1. Search Kalshi:** `{r.get('_stkr', r.get('_matchup', ''))}`\n\n**2. Order:** {r['Action']} — **{r.get('_side', 'Yes')}** at **{r['_order_c']}¢**\n\n**3. Position:** **{r['_qty']} shares** (${r['_risk']:.2f} cost -> ${r['_qty']:.2f} payout)")
-      sim_q = st.slider("Simulate Shares", 1, max(20, int(bankroll // max(r["_eff"], 0.05))), max(1, int(r["_qty"])), key=f"sim_{key_prefix}_{idx}")
-      sim_cost = round(sim_q * r["_eff"], 2)
-      st.caption(f"Cost: **${sim_cost:.2f}** | Win Payout: **${sim_q:.2f}** | Net Profit: **+${sim_q - sim_cost:.2f}**")
-    c3.write(f"{r['_qty']} sh (${r['_risk']:.2f})")
-    if c4.button("Save", key=f"sv_{key_prefix}_{idx}"):
-      save_trade(category_name, short_pick, r["_fair_c"], r["_order_c"], r["_edge"], r["_qty"], r["_risk"])
-      st.toast(f"Saved for Diana: {short_pick}")
+    pick_lbl = f"{prefix}{short_pick}"
+    matchup = r.get("_stkr") or r.get("_matchup") or pick_lbl
+    side = r.get("_side") or "Yes"
+    act_phrase = "**Buy Now** at" if "Buy" in r["Action"] else "set a **Limit Order** at"
+    qty, risk = int(r["_qty"]), float(r["_risk"])
+    net_win = max(0.0, qty * 1.0 - risk)
+    c1, c2, c3, c4 = st.columns([0.85, 4.1, 1.35, 0.45])
+    c1.markdown(f"**{badge}**")
+    with c2.popover(f"💡 {pick_lbl} ({r[sub_col]} | Worth {r['_fair_c']}¢ vs {r['_order_c']}¢)"):
+      st.markdown(f"**How to buy on Kalshi:** Search **{matchup}** → Pick **{side}** → {act_phrase} **{r['_order_c']}¢** for **{qty} shares** (**${risk:.2f}**).")
+      st.markdown(f"**Payout:** Win = **+${net_win:.2f}** profit | Lose = **-${risk:.2f}**.")
+    c3.write(f"Buy {qty} (${risk:.2f})")
+    if c4.button("💾", key=f"sv_{key_prefix}_{idx}"):
+      save_trade(category_name, short_pick, r["_fair_c"], r["_order_c"], r["_edge"], qty, risk)
+      st.toast("Saved!")
 c1, c2, c3, c4, c5 = st.columns([1, 1, 1, 1.1, 1.3])
 chk_sp = c1.checkbox("Sports", value=True, key="k_sp")
 chk_wx = c2.checkbox("Weather", value=True, key="k_wx")
@@ -105,4 +106,4 @@ if chk_lg:
     net_pl = round((won["Shares"] * (1.0 - won["Paid ¢"] / 100.0)).sum() - lost["Cost ($)"].sum(), 2)
     m1, m2, m3 = st.columns(3)
     m1.metric("Saved Picks", len(ed)); m2.metric("Record", f"{len(won)}W - {len(lost)}L"); m3.metric("Net Profit / Loss", f"${net_pl:+.2f}")
-  else: st.info("No picks saved yet. Click Save next to any row to log one.")
+  else: st.info("No picks saved yet. Click 💾 next to any row to log one.")
